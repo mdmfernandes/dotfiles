@@ -2,23 +2,19 @@
 # Miguel's ZSH aliases
 # ====================
 
-# Helper: check if a command exists
-exists() {
-    command -v "$1" >/dev/null 2>&1
-}
-
-# ls
-if [[ "$OSTYPE" != "darwin"* ]]; then # If not in MacOS
-    alias ls='ls --color=auto'        # Colorize the output if a terminal is available
+# ls (eza, if installed)
+if exists eza; then
+    alias ls='eza -lh --group-directories-first --icons=auto'
+    alias la='ls -a'
+    alias lt='eza --tree --level=2 --long --icons --git'
+    alias lta='lt -a'
+    alias ltm='ls --sort=modified'  # newest last
+    alias lsz='ls --sort=size'      # biggest last
+    alias l.='ls -d .*'
+else
+    alias ls='ls --color=auto'
+    alias la='ls -lAh'
 fi
-alias la='ls -lAh'
-alias ll='ls -lh'
-alias l='ls -lh'
-alias lt='ls -lthr'
-alias ltr='ls -lth'
-alias lsz='ls -lhSr'
-alias lszr='ls -lhS'
-alias l.='ls -d .*'
 
 # cd
 alias ...=../..
@@ -39,12 +35,8 @@ alias dv='dirs -v'
 
 # grep
 alias grep='grep --color=auto --exclude-dir={.bzr,CVS,.git,.hg,.svn,.idea,.tox}'
-alias egrep='egrep --color=auto --exclude-dir={.bzr,CVS,.git,.hg,.svn,.idea,.tox}'
-alias fgrep='fgrep --color=auto --exclude-dir={.bzr,CVS,.git,.hg,.svn,.idea,.tox}'
 
 # Man pages
-# `GROFF_NO_SGR=1` is required in some terminals to show color on man pages
-alias man='GROFF_NO_SGR=1 man'
 alias help='man'
 
 # ripgrep
@@ -69,11 +61,6 @@ else
 fi
 
 # Use bat as cat, if installed
-# Ubuntu
-if exists batcat; then
-    alias cat='batcat -pp'
-fi
-# Manjaro && MacOS
 if exists bat; then
     alias cat='bat -pp'
 fi
@@ -86,7 +73,6 @@ if exists nvim; then
     alias nvi='nvim'
     alias vimdiff='nvim -d'
 fi
-alias edit='vim'
 # `sudo -e` is the same as `sudoedit` but also works in MacOS
 alias svi='sudo -e' # Requires 'EDITOR=nvim'
 
@@ -99,12 +85,10 @@ alias mv='mv -i'
 alias rm='rm -i'
 alias cp='cp -i'
 alias ln='ln -i'
-# Don't allow to operate recursively on '/' (don't work in MacOS)
-if [[ "$OSTYPE" != "darwin"* ]]; then
-    alias chown='chown --preserve-root'
-    alias chmod='chmod --preserve-root'
-    alias chgrp='chgrp --preserve-root'
-fi
+# Don't allow to operate recursively on '/'
+alias chown='chown --preserve-root'
+alias chmod='chmod --preserve-root'
+alias chgrp='chgrp --preserve-root'
 
 # fzf
 alias -g Z='| fzf'
@@ -113,14 +97,12 @@ alias -g Z='| fzf'
 alias df='df -h'
 alias dud='du -d 1 -h'        # Size of files at depth 1 in current location
 alias duf='du -sh'            # Size of files in current location
-alias dusz='du -sh | sort -h' # disk usage ordered by size
+alias dusz='du -sh -- * | sort -h' # size of each file in current location, biggest last
 alias du='du -h'
 alias lsblkf='lsblk --fs' # Show info about filesystems in `lsblk`
 
 # IP
-if [[ "$OSTYPE" != "darwin"* ]]; then # If not in MacOS
-    alias ip='ip -color=auto'         # Colorize the output if a terminal is available
-fi
+alias ip='ip -color=auto' # Colorize the output if a terminal is available
 
 # Git
 alias ga='git add'
@@ -177,24 +159,7 @@ alias gtgn='git tag -n'
 alias gtgr='git ls-remote --tags'
 alias guf='git pull --ff-only'
 alias gur='git pull --rebase'
-alias gwa='git worktree add'
 alias gwl='git worktree list'
-alias gwr='git worktree remove'
-
-# Docker
-alias di='docker images'
-alias dia='docker images -a'
-alias dp='docker ps'
-alias dpa='docker ps -a'
-alias drc='docker rm'              # Remove one or more containers
-alias dri='docker rmi'             # Remove one or more images
-alias dpc='docker container prune' # Delete stopped containers
-alias dpi='docker image prune'     # Delete dangling images
-# Docker-Compose
-alias dco='docker-compose'
-alias dcp='docker-compose ps'
-alias dcpa='docker-compose ps -a'
-alias dci='docker-compose images'
 
 # TMUX
 # Attach a session (last or named)
@@ -217,6 +182,21 @@ ts() {
 }
 alias tl='tmux list-sessions'
 alias tk='tmux kill-session -t'
+alias t='tmux attach || tmux new -s Work' # attach, or create the Work session
+
+# AI and tools
+if exists opencode; then
+    alias oc='opencode --auto'
+fi
+if exists claude; then
+    alias cx='printf "\033[2J\033[3J\033[H" && claude --permission-mode auto'
+fi
+if exists mise; then
+    alias mup='MISE_MINIMUM_RELEASE_AGE=0 mise up'
+fi
+
+# Compression
+alias decompress='tar -xzf'
 
 # Other commands
 alias :q='exit'

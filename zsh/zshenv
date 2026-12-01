@@ -1,0 +1,5 @@
+# Symlinked to ~/.zshenv: zsh reads the rest of its config from $ZDOTDIR
+export ZDOTDIR="$HOME/.config/zsh"
+
+# Skip Ubuntu's global compinit: zshrc runs its own
+skip_global_compinit=1

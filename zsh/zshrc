@@ -3,45 +3,36 @@
 # Miguel's ZSH config
 # ===================
 # Available at https://github.com/mdmfernandes/dotfiles
-# Theme:
-#   - Powerlevel10k (https://github.com/romkatv/powerlevel10k)
-# Plugins:
-#   - conda-zsh-completion (https://github.com/esc/conda-zsh-completion)
-#   - zoxide (https://github.com/ajeetdsouza/zoxide)
+# Prompt:
+#   - Starship (https://starship.rs), configured in starship/starship.toml
+# Plugins (cloned into ~/.local/share/zsh/plugins):
 #   - zsh-autosuggestions (https://github.com/zsh-users/zsh-autosuggestions)
 #   - zsh-completions (https://github.com/zsh-users/zsh-completions)
 #   - zsh-history-substring-search (https://github.com/zsh-users/zsh-history-substring-search)
 #   - zsh-syntax-highlighting (https://github.com/zsh-users/zsh-syntax-highlighting)
+#   - zsh-vi-mode (https://github.com/jeffreytse/zsh-vi-mode)
 ###############################################################################
-
-# Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
-# Initialization code that may require console input (password prompts, [y/n]
-# confirmations, etc.) must go above this block; everything else may go below.
-if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
-    source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
-fi
-
-# Set language environment
-export LANG=en_US.UTF-8
-
 
 #### Helpers ##################################################################
 # Check if a command exists
-exists()
-{
+exists() {
     command -v "$1" >/dev/null 2>&1
 }
 
-# Get this script path
-ZDOTDIR="${${(%):-%x}:h}"
+# User-installed apps (e.g. starship, fzf, and Debian's batcat/fdfind linked as bat/fd)
+if [[ -d "$HOME/.local/bin" ]]; then
+    path=("$HOME/.local/bin" $path)
+fi
 
-# ZSH user data directory (directory for themes, plugins, etc.)
-ZSH_USERDATA="${HOME}/.local/share/zsh"
+ZSH_PLUGINS="${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins"
+ZSH_STATE="${XDG_STATE_HOME:-$HOME/.local/state}/zsh"
+ZSH_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
+mkdir -p "$ZSH_STATE" "$ZSH_CACHE"
 
-#### Options ##############################################################
+
+#### Options ##################################################################
 setopt autocd               # if only directory path is entered, cd there.
 setopt autopushd            # make cd push the old directory onto the directory stack
-setopt appendhistory        # immediately append history instead of overwriting
 setopt cdsilent             # don't print the working directory after a `cd`
 setopt extendedglob         # extended globbing. Allows using regular expressions with *
 setopt histignorealldups    # if a new command is a duplicate, remove the older one
@@ -58,10 +49,20 @@ setopt nonomatch            # hide error message if there is no match for the pa
 setopt numericglobsort      # sort filenames numerically when it makes sense
 setopt promptsubst          # perform parameter expansion, command substitution and arithmetic expansion in prompts
 setopt pushdignoredups      # don't push multiple copies of the same directory onto the stack
-setopt pushdminus           # exchanges the meaning of `+` and `-` when used with a number to specify a directory in the stack
+setopt pushdminus           # swap the meaning of `+` and `-` when used with a number to pick a directory in the stack
 setopt pushdsilent          # don't print the directory stack after `pushd` or `popd`
 
 unsetopt flowcontrol        # disable output flow control in the shell's editor
+
+DIRSTACKSIZE=6              # directories stack size (number of directories shown in 'dirs -v')
+
+# History (kept out of the dotfiles repo)
+HISTFILE="${ZSH_STATE}/history"
+HISTSIZE=10000
+SAVEHIST=20000
+
+# Change EOL sign (default: '%')
+PROMPT_EOL_MARK='%S$%s'
 
 
 #### Completion ###############################################################
@@ -84,7 +85,7 @@ zstyle ':completion:*:kill:*' command 'ps -u $USER -o pid,%cpu,tty,cputime,cmd' 
 # Speed up completions
 zstyle ':completion:*' accept-exact '*(N)'
 zstyle ':completion:*' use-cache yes
-zstyle ':completion:*' cache-path ${ZDOTDIR}/.zsh_cache
+zstyle ':completion:*' cache-path "${ZSH_CACHE}/zcompcache"
 
 # Don't complete uninteresting users
 zstyle ':completion:*:*:*:users' ignored-patterns \
@@ -99,34 +100,40 @@ zstyle ':completion:*:*:*:users' ignored-patterns \
 
 WORDCHARS=${WORDCHARS//\/[&.;]} # don't consider certain characters part of the word
 
-# zsh-completions
-if [[ -r "${ZSH_USERDATA}/plugins/zsh-completions/zsh-completions.plugin.zsh" ]]; then
-    fpath=(${ZSH_USERDATA}/plugins/zsh-completions $fpath)
-fi
-# conda-zsh-completions
-if [[ -r "${ZSH_USERDATA}/plugins/conda-zsh-completion/conda-zsh-completion.plugin.zsh" ]]; then
-    fpath=(${ZSH_USERDATA}/plugins/conda-zsh-completion $fpath)
-fi
+# Colored completions (different colors for dirs, files, etc.)
+eval "$(dircolors -b)"
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+zstyle ':completion:*:*:kill:*:processes' list-colors '=(#b) #([0-9]#)*=0=01;31'
 
-# Custom completions
-fpath=(${ZSH_USERDATA}/completions/**/* $fpath)
-
-# Load completion.
-# NOTE: For better performance, make sure that the zsh global compinit is disabled
-# in the .zshenv file, by placing the command `skip_global_compinit=1` at the EOF.
-autoload -Uz compinit && compinit
+# Load completion
+fpath=("${ZSH_PLUGINS}/zsh-completions/src" $fpath)
+# The full check (compaudit, ~20ms) runs only when the dump is over a day old; `touch` restarts the clock, as
+# compinit only rewrites the dump when the completion files change
+autoload -Uz compinit
+if [[ -n ${ZSH_CACHE}/zcompdump(#qN.mh+24) ]]; then
+    compinit -d "${ZSH_CACHE}/zcompdump" && touch "${ZSH_CACHE}/zcompdump"
+else
+    compinit -C -d "${ZSH_CACHE}/zcompdump"
+fi
 
 
 #### Vi mode ##################################################################
-# Preferred editor (this will also change the ZSH mode)
+# Preferred editor
 export EDITOR='nvim'
 export VISUAL='nvim'
+export SUDO_EDITOR="$EDITOR"
 
-# Although the editor set the zsh mode, we can force the vi mode
-bindkey -v              # vi mode
+# zsh-vi-mode: initialise right away, so the keybindings below (and fzf's) aren't overridden by it
+if [[ -r "${ZSH_PLUGINS}/zsh-vi-mode/zsh-vi-mode.plugin.zsh" ]]; then
+    ZVM_INIT_MODE=sourcing
+    ZVM_LAZY_KEYBINDINGS=false
+    source "${ZSH_PLUGINS}/zsh-vi-mode/zsh-vi-mode.plugin.zsh"
+else
+    bindkey -v
+fi
 export KEYTIMEOUT=2     # decrease change mode time to 0.2s
 
-# Use ' to edit a command line in the editor, if zsh is in insert mode
+# Use ' to edit a command line in the editor, if zsh is in normal mode
 autoload -Uz edit-command-line
 zle -N edit-command-line
 bindkey -M vicmd "'" edit-command-line
@@ -153,8 +160,7 @@ bindkey '^[[D'  backward-char                       # Left key
 # Search history
 bindkey '^[[5~' history-beginning-search-backward   # Page up key
 bindkey '^[[6~' history-beginning-search-forward    # Page down key
-bindkey '^r' history-incremental-search-backward    # Ctrl+r
-bindkey '^s' history-incremental-search-forward     # Ctrl+s
+bindkey '^s' history-incremental-search-forward     # Ctrl+s (Ctrl+r is fzf's history search)
 bindkey '^P' up-history                             # Ctrl+p
 bindkey '^N' down-history                           # Ctrl+n
 
@@ -175,95 +181,110 @@ bindkey '^[[Z' undo                                 # Shift+tab undo last action
 bindkey '^q' push-line-or-edit                      # Ctrl+q
 
 
-#### Colors ###################################################################
-if [[ -x /usr/bin/dircolors ]]; then
-    test -r ~/.dircolors && eval "$(/usr/bin/dircolors -b ~/.dircolors)" || eval "$(/usr/bin/dircolors -b)"
-elif [[ "${OSTYPE}" = "darwin"* ]]; then   # If in MacOS
-    export CLICOLOR=1
-    # Use https://geoff.greer.fm/lscolors/ to convert between BSD (LSCOLORS),
-    # used in MacOS, and Linux colors (LS_COLORS)
-    LS_COLORS='di=1;36:ln=35:so=32:pi=33:ex=31:bd=34;46:cd=34;43:su=30;41:sg=30;46:tw=30;42:ow=30;43'
+#### Applications #############################################################
+# mise (tool versions)
+if exists mise; then
+    eval "$(mise activate zsh)"
 fi
 
-# Colored completions (different colors for dirs, files, etc.)
-zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
-zstyle ':completion:*:*:kill:*:processes' list-colors '=(#b) #([0-9]#)*=0=01;31'
+# Less
+export LESS='-F -R -i'     # -F quits if it fits on one screen, -i is for insensitive search
 
-# Colored man pages
-export LESS_TERMCAP_mb=$'\E[01;32m'
-export LESS_TERMCAP_md=$'\E[01;32m'
-export LESS_TERMCAP_me=$'\E[0m'
-export LESS_TERMCAP_se=$'\E[0m'
-export LESS_TERMCAP_so=$'\E[01;44;30m'
-export LESS_TERMCAP_ue=$'\E[0m'
-export LESS_TERMCAP_us=$'\E[01;36m'
+# bat (themed with the terminal colours)
+export BAT_THEME=ansi
+export BAT_PAGER='less -R'
 
-# Load colors
-autoload -Uz colors
-colors
+# Man pages coloured by bat (otherwise man uses less)
+if exists bat; then
+    export MANROFFOPT='-c'
+    export MANPAGER="sh -c 'col -bx | bat -l man -p'"
+fi
+
+# FZF (ANSI colours only, so it follows the terminal theme)
+if exists fzf; then
+    export FZF_COMPLETION_TRIGGER="'"
+    export FZF_DEFAULT_OPTS="
+    --no-mouse --height=50% -1 --reverse --multi --inline-info
+    --preview '([[ -d {} ]] && eza --tree --level=2 --color=always {}) || bat --style=numbers --color=always {}'
+    --preview-window='right:hidden:wrap'
+    --bind='ctrl-v:execute(bat --paging=always --style=numbers {})'
+    --bind='ctrl-e:execute(nvim {})'
+    --bind='ctrl-p:toggle-preview'
+    --bind='ctrl-d:half-page-down'
+    --bind='ctrl-u:half-page-up'
+    --bind='ctrl-a:select-all'
+    --bind='ctrl-y:execute-silent(echo -n {+} | xclip -in -selection clipboard)'"
+
+    # Without fd, fzf uses its own file walker
+    if exists fd; then
+        fzf_fd='fd --strip-cwd-prefix --hidden --follow --exclude ".git" --exclude "node_modules"'
+        export FZF_DEFAULT_COMMAND="${fzf_fd} --type f"
+        export FZF_CTRL_T_COMMAND=${FZF_DEFAULT_COMMAND}
+        export FZF_ALT_C_COMMAND="${fzf_fd} --type d"
+        unset fzf_fd
+
+        # Use fd to list path and directory candidates for completion ($1 is the base path to start traversal)
+        _fzf_compgen_path() {
+            fd --hidden --follow --exclude ".git" . "$1"
+        }
+        _fzf_compgen_dir() {
+            fd --type d --hidden --follow --exclude ".git" . "$1"
+        }
+    fi
+
+    # Key bindings and autocompletion (fzf cloned into ~/.local/share/fzf)
+    fzf_shell="${XDG_DATA_HOME:-$HOME/.local/share}/fzf/shell"
+    if [[ -r "${fzf_shell}/key-bindings.zsh" ]]; then
+        source "${fzf_shell}/key-bindings.zsh"
+        source "${fzf_shell}/completion.zsh"
+    fi
+    unset fzf_shell
+fi
+
+# SSH using GPG keys
+if exists gpgconf; then
+    export GPG_TTY=$(tty)
+    export SSH_AUTH_SOCK=$(gpgconf --list-dirs agent-ssh-socket)
+    gpgconf --launch gpg-agent
+fi
+
+# zoxide
+if exists zoxide; then
+    eval "$(zoxide init zsh)"
+fi
+
+# Starship prompt
+if [[ "${TERM}" != "dumb" ]] && exists starship; then
+    eval "$(starship init zsh)"
+fi
 
 
-#### Others ###################################################################
-# Directories stack size (number of directories shown in 'dirs -v')
-DIRSTACKSIZE=6
-
-# History file
-HISTFILE=${ZDOTDIR}/.zsh_history
-HISTSIZE=10000
-SAVEHIST=20000
-
-# Change EOL sign (default: '%')
-PROMPT_EOL_MARK='%S$%s'
-
-
-#### Theme ####################################################################
-# Powerlevel10k
-. ${ZSH_USERDATA}/themes/powerlevel10k/powerlevel10k.zsh-theme
-. ${ZDOTDIR}/p10k.zsh
+#### Source aliases, functions, and machine-specific configurations ###########
+[[ -r "${ZDOTDIR}/aliases.zsh" ]] && source "${ZDOTDIR}/aliases.zsh"
+[[ -r "${ZDOTDIR}/functions.zsh" ]] && source "${ZDOTDIR}/functions.zsh"
+# Not in the repo: overrides for a specific machine
+[[ -r "${ZDOTDIR}/custom.zsh" ]] && source "${ZDOTDIR}/custom.zsh"
 
 
 #### ZSH Plugins ##############################################################
+# Loaded last: syntax highlighting must come after all widgets are defined, and history-substring-search after it.
+
+# Auto Suggestions
+if [[ -r "${ZSH_PLUGINS}/zsh-autosuggestions/zsh-autosuggestions.zsh" ]]; then
+    source "${ZSH_PLUGINS}/zsh-autosuggestions/zsh-autosuggestions.zsh"
+    ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=20
+fi
 
 # Syntax Highlighting
-if [[ -r "${ZSH_USERDATA}/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]]; then
-    . ${ZSH_USERDATA}/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+if [[ -r "${ZSH_PLUGINS}/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]]; then
+    source "${ZSH_PLUGINS}/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
     ZSH_HIGHLIGHT_HIGHLIGHTERS=(main brackets pattern)
 
-    # Highlight styles (commented = default)
-    # ZSH_HIGHLIGHT_STYLES[default]=none
-    # ZSH_HIGHLIGHT_STYLES[unknown-token]=fg=red,bold
-    # ZSH_HIGHLIGHT_STYLES[reserved-word]=fg=yellow
-    # ZSH_HIGHLIGHT_STYLES[suffix-alias]=fg=green,underline
-    # ZSH_HIGHLIGHT_STYLES[global-alias]=fg=cyan
-    # ZSH_HIGHLIGHT_STYLES[precommand]=fg=green,underline
-    ZSH_HIGHLIGHT_STYLES[commandseparator]=fg=blue,bold     # default: none
-    # ZSH_HIGHLIGHT_STYLES[autodirectory]=fg=green,underline
-    # ZSH_HIGHLIGHT_STYLES[path]=underline
-    # ZSH_HIGHLIGHT_STYLES[path_pathseparator]=
-    # ZSH_HIGHLIGHT_STYLES[path_prefix_pathseparator]=
-    # ZSH_HIGHLIGHT_STYLES[globbing]=fg=blue
-    # ZSH_HIGHLIGHT_STYLES[history-expansion]=fg=blue
-    # ZSH_HIGHLIGHT_STYLES[command-substitution]=none
-    # ZSH_HIGHLIGHT_STYLES[command-substitution-delimiter]=fg=magenta
-    # ZSH_HIGHLIGHT_STYLES[process-substitution]=none
-    # ZSH_HIGHLIGHT_STYLES[process-substitution-delimiter]=fg=magenta
-    ZSH_HIGHLIGHT_STYLES[single-hyphen-option]=fg=cyan,bold     # default: none
-    ZSH_HIGHLIGHT_STYLES[double-hyphen-option]=fg=cyan,bold     # default: none
-    # ZSH_HIGHLIGHT_STYLES[back-quoted-argument]=none
-    # ZSH_HIGHLIGHT_STYLES[back-quoted-argument-delimiter]=fg=magenta
-    # ZSH_HIGHLIGHT_STYLES[single-quoted-argument]=fg=yellow
-    # ZSH_HIGHLIGHT_STYLES[double-quoted-argument]=fg=yellow
-    # ZSH_HIGHLIGHT_STYLES[dollar-quoted-argument]=fg=yellow
-    # ZSH_HIGHLIGHT_STYLES[rc-quote]=fg=cyan
-    # ZSH_HIGHLIGHT_STYLES[dollar-double-quoted-argument]=fg=cyan
-    # ZSH_HIGHLIGHT_STYLES[back-double-quoted-argument]=fg=cyan
-    # ZSH_HIGHLIGHT_STYLES[back-dollar-quoted-argument]=fg=cyan
-    # ZSH_HIGHLIGHT_STYLES[assign]=none
-    ZSH_HIGHLIGHT_STYLES[redirection]=fg=yellow,bold            # default: none
-    # ZSH_HIGHLIGHT_STYLES[comment]=fg=black,bold
-    # ZSH_HIGHLIGHT_STYLES[named-fd]=none
-    # ZSH_HIGHLIGHT_STYLES[numeric-fd]=none
-    # ZSH_HIGHLIGHT_STYLES[arg0]=fg=green
+    # Highlight styles (only the ones that differ from the defaults)
+    ZSH_HIGHLIGHT_STYLES[commandseparator]=fg=blue,bold
+    ZSH_HIGHLIGHT_STYLES[single-hyphen-option]=fg=cyan,bold
+    ZSH_HIGHLIGHT_STYLES[double-hyphen-option]=fg=cyan,bold
+    ZSH_HIGHLIGHT_STYLES[redirection]=fg=yellow,bold
 
     # Highlight brackets
     ZSH_HIGHLIGHT_STYLES[bracket-error]=fg=red
@@ -281,20 +302,12 @@ if [[ -r "${ZSH_USERDATA}/plugins/zsh-syntax-highlighting/zsh-syntax-highlightin
     ZSH_HIGHLIGHT_PATTERNS+=('svi' 'fg=white,bold,bg=red')
 fi
 
-# Auto Suggestions
-if [[ -r "${ZSH_USERDATA}/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh" ]]; then
-    . ${ZSH_USERDATA}/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
-    ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=20
-    # ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=8'
-fi
-
 # History Search
-if [[ -r "${ZSH_USERDATA}/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh" ]]; then
-    . ${ZSH_USERDATA}/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh
-    # Set key-bindings for Up and Down arrow keys
+if [[ -r "${ZSH_PLUGINS}/zsh-history-substring-search/zsh-history-substring-search.zsh" ]]; then
+    source "${ZSH_PLUGINS}/zsh-history-substring-search/zsh-history-substring-search.zsh"
+    # Up and Down arrow keys (both escape sequences, as the terminfo ones don't work in some terminals)
     bindkey '^[[A' history-substring-search-up
     bindkey '^[[B' history-substring-search-down
-    # The key-bindings above don't work in some cases, so we need to set the ones below
     bindkey "$terminfo[kcuu1]" history-substring-search-up
     bindkey "$terminfo[kcud1]" history-substring-search-down
     # Vi mode
@@ -302,103 +315,6 @@ if [[ -r "${ZSH_USERDATA}/plugins/zsh-history-substring-search/zsh-history-subst
     bindkey -M vicmd 'j' history-substring-search-down
     # Highlight substring (default: magenta)
     HISTORY_SUBSTRING_SEARCH_HIGHLIGHT_FOUND='bg=green,fg=white,bold'
-fi
-
-# zsh-vi-mode
-if [[ -r "${ZSH_USERDATA}/plugins/zsh-vi-mode/zsh-vi-mode.plugin.zsh" ]]; then
-    ZVM_INIT_MODE="sourcing" # need to use this otherwise FZF doesn't work in insert mode
-    . ${ZSH_USERDATA}/plugins/zsh-vi-mode/zsh-vi-mode.plugin.zsh
-fi
-
-#### Source aliases, functions, and user custom configurations ################
-[[ -r "${ZDOTDIR}/aliases.zsh" ]] && source "${ZDOTDIR}/aliases.zsh"
-[[ -r "${ZDOTDIR}/functions.zsh" ]] && source "${ZDOTDIR}/functions.zsh"
-[[ -r "${ZDOTDIR}/custom.zsh" ]] && source "${ZDOTDIR}/custom.zsh"
-
-
-#### Applications #############################################################
-
-# Add $HOME/.local/bin to PATH, if it exists. Some apps are installed here
-if [ -d "$HOME/.local/bin" ] && [[ ":$PATH:" != *":$HOME/.local/bin:"* ]]; then
-    PATH="$HOME/.local/bin:$PATH"
-fi
-
-# Less
-export LESS='-R -i'     # -i is for insensitive search
-
-# Man pages - show location in document as percentage
-export MANPAGER='less -s -M +Gg'
-
-# FZF
-if exists fzf; then
-    # Custom configs
-    export FZF_COMPLETION_TRIGGER="'"
-    export FZF_DEFAULT_OPTS="
-    --no-mouse --height=50% -1 --reverse --multi --inline-info
-    --preview '([[ -f {} ]] && [[ \$(file --mime {}) =~ binary ]] && echo {} is a binary file) || ([[ -f {} ]] && (batcat --style=numbers --color=always {} || bat --style=numbers --color=always {} || cat {}) 2>/dev/null) || ([[ -d {} ]] && (tree -C {} | less)) || echo {} 2>/dev/null | head -200'
-    --preview-window='right:hidden:wrap'
-    --bind='ctrl-v:execute(batcat --style=numbers --color=always {} < /dev/tty > /dev/tty 2>/dev/null || bat --style=numbers --color=always {} < /dev/tty > /dev/tty 2>/dev/null || less -f {} < /dev/tty > /dev/tty 2>7dev/null)'
-    --bind 'ctrl-e:execute(nvim {} < /dev/tty > /dev/tty 2>&1)'
-    --bind='ctrl-p:toggle-preview'
-    --bind='ctrl-d:half-page-down'
-    --bind='ctrl-u:half-page-up'
-    --bind='ctrl-a:select-all'
-    --bind='ctrl-y:execute-silent(echo -n {+} | xclip -in -selection clipboard)'
-    --color=fg:#dbdbdb,bg:-1,hl:#5f87af
-    --color=fg+:#ffffff,bg+:-1,hl+:#5fd7ff
-    --color=info:#afaf87,prompt:#d7005f,pointer:#af5fff
-    --color=marker:#87ff00,spinner:#af5fff,header:#87afaf"
-
-    # If fd is installed, use it as the default source for fzf
-    if exists fd; then
-        export FZF_DEFAULT_COMMAND='fd --type f --strip-cwd-prefix --hidden --follow --exclude ".git" --exclude "node_modules"'
-        export FZF_CTRL_T_COMMAND=${FZF_DEFAULT_COMMAND}
-        export FZF_ALT_C_COMMAND='fd --type d --strip-cwd-prefix --hidden --follow --exclude ".git" --exclude "node_modules"'
-
-        # Use fd for listing path candidates.
-        # - The first argument to the function ($1) is the base path to start traversal
-        _fzf_compgen_path() {
-        fd --hidden --follow --exclude ".git" . "$1"
-        }
-
-        # Use fd to generate the list for directory completion
-        _fzf_compgen_dir() {
-        fd --type d --hidden --follow --exclude ".git" . "$1"
-        }
-    # If not, try to use ripgrep
-    elif exists rg; then
-        export FZF_DEFAULT_COMMAND='rg --files --hidden --smart-case --no-ignore-vcs --glob "!.git/" --glob "!node_modules/"'
-        export FZF_CTRL_T_COMMAND=${FZF_DEFAULT_COMMAND}
-    fi
-
-    FZF_USERDATA="${HOME}/.local/share/fzf"
-
-    # Key bindings and autocompletion
-    . ${HOME}/.local/share/fzf/shell/key-bindings.zsh
-    . ${HOME}/.local/share/fzf/shell/completion.zsh
-fi
-
-# batcat
-if exists bat || exists batcat; then
-    export BAT_PAGER='less -R'
-fi
-
-# SSH using GPG keys
-if exists gpgconf; then
-    export GPG_TTY=$(tty)
-    export SSH_AUTH_SOCK=$(gpgconf --list-dirs agent-ssh-socket)
-    gpgconf --launch gpg-agent
-fi
-
-# zoxide
-if exists zoxide; then
-    eval "$(zoxide init zsh)"
-fi
-
-# Go
-if exists go; then
-    export GOPATH=${HOME}/go
-    PATH=${PATH}:${GOPATH}/bin
 fi
 
 #### Export $PATH #############################################################
