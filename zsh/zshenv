@@ -1,0 +1,2 @@
+# Symlinked to ~/.zshenv: zsh reads the rest of its config from $ZDOTDIR
+export ZDOTDIR="$HOME/.config/zsh"

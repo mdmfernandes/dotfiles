@@ -7,7 +7,7 @@ local o = vim.opt
 o.mouse = "" -- disable mouse
 o.updatetime = 100 -- Refresh time
 o.history = 50 -- Command line history
--- o.clipboard = "unnamedplus"
+o.clipboard = vim.env.SSH_CONNECTION and "" or "unnamedplus" -- Sync with system clipboard, but not over SSH
 -- Better buffer splitting
 o.splitright = true
 o.splitbelow = true

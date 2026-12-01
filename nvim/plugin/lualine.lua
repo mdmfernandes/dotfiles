@@ -6,7 +6,7 @@ vim.pack.add({
 
 require("lualine").setup({
     options = {
-        theme = "catppuccin-nvim",
+        theme = "auto",
     },
     sections = {
         lualine_c = {

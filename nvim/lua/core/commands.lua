@@ -3,7 +3,7 @@
 -- Format current buffer with the provided parser
 local parser = require("parser")
 
-vim.api.nvim_buf_create_user_command(0, "Parse", function(opts)
+vim.api.nvim_create_user_command("Parse", function(opts)
     parser.setup(opts.fargs)
 end, {
     nargs = "*",

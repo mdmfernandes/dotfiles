@@ -1,0 +1,43 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+add_newline = true
+command_timeout = 200
+format = "$directory$git_branch$git_status$all"
+right_format = "$cmd_duration${custom.disk}"
+
+[character]
+error_symbol = "[✗](bold red)"
+success_symbol = "[➜](bold green)"
+
+[directory]
+truncate_to_repo = false
+
+[git_branch]
+symbol = " "
+format = "[$symbol$branch(:$remote_branch)]($style) "
+
+[git_status]
+format     = "([$conflicted$stashed$deleted$renamed$modified$staged$untracked$ahead_behind]($style))"
+style      = "cyan"
+conflicted = "[ ${count} ](bold red)"
+stashed    = "[ ${count} ](purple)"
+deleted    = "[ ${count} ](red)"
+renamed    = "[󰑕 ${count} ](yellow)"
+modified   = "[ ${count} ](yellow)"
+staged     = "[ ${count} ](green)"
+untracked  = "[ ${count} ](blue)"
+ahead      = "[󰁝${count} ](cyan)"
+behind     = "[󰁅${count} ](cyan)"
+diverged   = "[󰓡 󰁝${ahead_count}󰁅${behind_count} ](bold yellow)"
+up_to_date = "[ ](green)"
+
+# disk usage of the current directory's filesystem, coloured by how full it is
+# override per machine with STARSHIP_DISK_CMD (prints a percentage, e.g. "42%")
+[custom.disk]
+command = '''
+if [ -n "$STARSHIP_DISK_CMD" ]; then eval "$STARSHIP_DISK_CMD"; else df -P . | awk 'NR==2 {print $5}'; fi |
+  awk '{p = $1 + 0; c = p >= 90 ? 31 : p >= 75 ? 33 : 90; printf "\033[%sm󰋊 %s\033[0m", c, $1}'
+'''
+when = true
+shell = ["sh"]
+format = "$output"

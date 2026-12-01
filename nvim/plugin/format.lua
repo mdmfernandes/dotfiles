@@ -22,7 +22,7 @@ require("conform").setup({
             -- Timeout of 5s for the slow machines :/
             timeout_ms = 5000,
             -- If no formatter is available for the filetype, use the LSP formatter as fallback
-            lsp_fallback = true,
+            lsp_format = "fallback",
         }
     end,
 })
@@ -31,7 +31,7 @@ require("conform").setup({
 
 -- Format buffer (live)
 vim.keymap.set("n", "<Leader>lf", function()
-    require("conform").format({ async = true, lsp_fallback = true })
+    require("conform").format({ async = true, lsp_format = "fallback" })
 end, { desc = "Format buffer (live)" })
 
 -- Toggle auto format for current buffer

@@ -30,7 +30,6 @@ ruff check path/to/file.py
 ```bash
 # Format Lua files with stylua (configured in lang/lua/stylua.toml)
 stylua nvim/**/*.lua
-stylua wezterm/**/*.lua
 stylua yazi/**/*.lua
 ```
 
@@ -52,29 +51,18 @@ markdownlint "*.md"
 
 ```bash
 # Check shell scripts with shellcheck
-shellcheck autocfg.sh
+shellcheck lang/bitbake/oelint.sh
 ```
 
 ## Code Style Guidelines
 
 ### General
 
-- **Line length**: 120 characters maximum (consistent across all formatters)
-- **Line endings**: Unix (LF) - configured in .editorconfig
-- **Encoding**: UTF-8
-- **Whitespace**: Trim trailing whitespace, insert final newline
+- **Formatting** (indentation, line length, line endings, encoding, whitespace): follow `.editorconfig`; formatters
+  (e.g. `.stylua.toml` for Lua) take precedence for their languages
 - **Comments**: Use `--` for Lua, `#` for shell/config files
 
-### Indentation (from .editorconfig)
-
-- Default: 4 spaces
-- C/C++/JSON/YAML/CMake: 2 spaces
-- Go: tabs
-- Makefiles: tabs
-- Lua: 2 spaces (stylua config)
-- TOML/Markdown: 4 spaces
-
-### Lua Style (Neovim, WezTerm, Yazi)
+### Lua Style (Neovim, Yazi)
 
 - Use module pattern with local table exports
 - Example: `local M = {}` or `local U = {}` then `return M`
@@ -82,7 +70,6 @@ shellcheck autocfg.sh
 - Use double quotes for strings (stylua preference)
 - Clear section comments above code blocks
 - Use `vim.api.nvim_` functions for Neovim API calls
-- Lazy-load plugins when possible
 
 ```lua
 -- Good example
@@ -141,14 +128,13 @@ function example() {
 
 - Commit title max length: 60 characters
 - Commit message max length: 72 characters
-- GPG signing enabled by default
-- Always rebase when pulling: `branch.autoSetupRebase = always`
+- `git/gitconfig.example` is copied (not symlinked) to `~/.config/git/config`, which holds the `[user]` section and
+  anything tools like `gh` add; it rebases on pull (`pull.rebase = true`)
 
 ## Repository Structure
 
 ```text
 .
-├── autocfg.sh          # Automated configuration script
 ├── README.md           # Documentation
 ├── .editorconfig       # Editor configuration
 ├── .gitignore          # Git exclusions
@@ -157,8 +143,9 @@ function example() {
 ├── zsh/                # Zsh configurations
 ├── git/                # Git configurations
 ├── gdb/                # GDB configurations
-├── wezterm/            # WezTerm configurations
 ├── yazi/               # Yazi configurations
+├── hypr/               # Hyprland keybindings (Omarchy)
+├── starship/           # Starship prompt configuration
 └── lang/               # Language-specific linter/formatter configs
 ```
 
@@ -166,32 +153,29 @@ function example() {
 
 ### Neovim
 
-- Uses lazy.nvim for plugin management
-- LSP configured in `nvim/lua/lsp/`
-- Plugins in `nvim/lua/plugins/`
+- Plugins managed by the built-in `vim.pack`: one file per plugin in `nvim/plugin/`, pinned in `nvim/nvim-pack-lock.json`
+- LSP configured in `nvim/lua/lsp/`, per-server settings in `nvim/after/lsp/`
 - Format on save enabled with conform.nvim
 - Linting on save enable with nvim-lint
 
 ### Zsh
 
-- Powerlevel10k theme: `p10k.zsh`
+- Starship prompt, configured in `starship/starship.toml` (symlinked to `~/.config/starship.toml`)
 - Aliases in `aliases.zsh`
 - Functions in `functions.zsh`
-- Custom configs in `custom.zsh`
+- Machine-specific configs in `~/.config/zsh/custom.zsh` (not in the repo)
 - ZDOTDIR set to `$HOME/.config/zsh`
 
-### Autocfg Script
+### Hyprland
 
-- Configurable via flags at top of script
-- Supports remote configuration flag `-r` or `--remote`
-- Installs dependencies when missing
-- Copies configurations to appropriate locations
+- Only `hypr/bindings.lua` is tracked (symlinked to `~/.config/hypr/bindings.lua`)
+- Machine-specific files (`input.lua`, `monitors.lua`) stay in `~/.config/hypr/` and are not in the repo
 
 ## Adding New Configurations
 
 1. Create directory for tool in root
 2. Add configuration files following naming conventions
-3. Add section to `autocfg.sh` with installation checks
+3. Symlink it into place and add the `ln -s` line to the Setup section of README.md
 4. Create/update language-specific linting config if needed
 5. Update README.md if tool is user-facing
 
@@ -203,7 +187,6 @@ Since this is a dotfiles repository:
 2. **Lint**: Run appropriate linters for changed files
 3. **Validate**: Run tool-specific validation commands
 4. **Document**: Update README.md if adding/removing tools
-5. **Script test**: Test `autocfg.sh` in safe environment first
 
 ## Common Patterns
 
@@ -215,11 +198,13 @@ if ! exists toolname; then
 fi
 ```
 
-### Copying Configuration Files
+### Installing Configuration Files
+
+Symlink from the repo, so edits apply without copying:
 
 ```bash
 mkdir -p "$HOME/.config/tool"
-cp "./tool/config" "$HOME/.config/tool/"
+ln -s "$PWD/tool/config" "$HOME/.config/tool/config"
 ```
 
 ## References

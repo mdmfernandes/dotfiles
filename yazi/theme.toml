@@ -1,3 +1,1 @@
-[flavor]
-dark = "catppuccin-mocha"
-light = "catpuccin-latte"
+# No flavor: Yazi's built-in theme uses the terminal's ANSI colours, so it follows the Omarchy theme

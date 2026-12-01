@@ -3,7 +3,7 @@
 -- Build FZF native when the plugin state changes
 vim.api.nvim_create_autocmd("PackChanged", {
     callback = function(ev)
-        if ev.data.spec.name == "telescope-fzf-native.nvim" then
+        if ev.data.spec.name == "telescope-fzf-native" then
             vim.fn.system({ "make", "-C", ev.data.path })
         end
     end,
@@ -15,6 +15,13 @@ vim.pack.add({
     { src = "https://github.com/nvim-telescope/telescope-ui-select.nvim" },
     { src = "https://github.com/nvim-telescope/telescope-fzf-native.nvim", name = "telescope-fzf-native" },
 })
+
+-- On a fresh install, vim.pack installs every plugin in the lockfile on the first `vim.pack.add` (before the hook
+-- above exists), so build FZF native here if it is missing
+local fzf_path = vim.fn.stdpath("data") .. "/site/pack/core/opt/telescope-fzf-native"
+if vim.fn.filereadable(fzf_path .. "/build/libfzf.so") == 0 then
+    vim.fn.system({ "make", "-C", fzf_path })
+end
 
 local telescope = require("telescope")
 
@@ -77,10 +84,21 @@ telescope.setup({
 
 -- Load extensions
 telescope.load_extension("fzf")
-telescope.load_extension("ui-select")
+-- ui-select replaces vim.ui.select when it loads, which pulls in all of telescope's pickers: load it on the first call
+vim.ui.select = function(...)
+    telescope.load_extension("ui-select")
+    return vim.ui.select(...)
+end
 
 -- Key Mappings
-local tb = require("telescope.builtin")
+-- Builtin pickers, loaded on the first key press (requiring telescope.builtin at startup costs ~15ms)
+local tb = setmetatable({}, {
+    __index = function(_, picker)
+        return function(...)
+            return require("telescope.builtin")[picker](...)
+        end
+    end,
+})
 
 vim.keymap.set("n", "<C-p>", tb.find_files, { desc = "Telescope find all files" })
 vim.keymap.set("n", "<C-s>", tb.git_files, { desc = "Telescope find git files" })
@@ -114,5 +132,7 @@ vim.keymap.set("n", "<Leader>fm", tb.marks, { desc = "List vim marks and their v
 -- Others
 vim.keymap.set("n", "<Leader>fh", tb.help_tags, { desc = "List available help tags" })
 vim.keymap.set("n", "<Leader>fk", tb.keymaps, { desc = "List key mappings" })
-vim.keymap.set("n", "<Leader>fn", telescope.extensions.notify.notify, { desc = "List vim notifications" })
+vim.keymap.set("n", "<Leader>fn", function()
+    telescope.extensions.notify.notify()
+end, { desc = "List vim notifications" })
 vim.keymap.set("n", "<Leader>ft", "<Cmd>TodoTelescope<CR>", { desc = "List to do comments" })

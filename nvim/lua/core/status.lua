@@ -7,10 +7,7 @@ local function get_status()
     local lsp_sources = require("lsp.sources").active_sources()
 
     if lsp_sources ~= "" then
-        vim.notify(
-            string.format("Active LSP sources: %s", require("lsp.sources").active_sources()),
-            vim.log.levels.INFO
-        )
+        vim.notify(string.format("Active LSP sources: %s", lsp_sources), vim.log.levels.INFO)
     else
         vim.notify("No active LSP sources", vim.log.levels.WARN)
     end
@@ -38,7 +35,15 @@ local function get_status()
     end
 
     -- Linters
-    local linters = require("lint")._resolve_linter_by_ft(vim.bo.filetype)
+    -- Same lookup as nvim-lint: the whole filetype, or each part of a compound one (e.g. yaml.docker-compose)
+    local by_ft = require("lint").linters_by_ft
+    local linters = by_ft[vim.bo.filetype]
+        or vim.iter(vim.split(vim.bo.filetype, ".", { plain = true }))
+            :map(function(ft)
+                return by_ft[ft]
+            end)
+            :flatten()
+            :totable()
     if not vim.tbl_isempty(linters) then
         vim.notify(string.format("Active linters: %s", table.concat(linters, ", ")), vim.log.levels.INFO)
     else

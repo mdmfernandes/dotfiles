@@ -4,47 +4,42 @@ Personal dotfiles for Linux development environment automation.
 
 ## Overview
 
-Automated configuration script and manual setups for:
+Configurations for:
 
-- **Zsh** - Shell with Powerlevel10k theme and plugins
+- **Zsh** - Shell with Starship prompt and plugins
+- **Starship** - Cross-shell prompt with Nerd Font git status icons
 - **Tmux** - Terminal multiplexer (inspired by [.tmux](https://github.com/gpakosz/.tmux))
 - **Neovim** - Modern text editor with LSP and plugin management
-- **Git** - Version control with GPG signing and aliases
+- **Git** - Example config with diff, rebase and sorting defaults
 - **Yazi** - Terminal file manager with plugins
-- **WezTerm** - GPU-accelerated terminal emulator
 - **Ghostty** - Modern terminal emulator
+- **Hyprland** - Omarchy keybindings (Cmd+Tab cycles workspaces in most-recently-used order)
 - **GDB** - Debugger with pwndbg integration
 - **Language Tools** - Linters, formatters, and type checkers
 
-## Quick Start
+## Setup
 
-Automated installation:
+Clone the repository and symlink each config into place, so edits in the repo apply right away:
 
 ```bash
-# Clone repository
-git clone https://github.com/mdmfernandes/dotfiles.git ~/src/dotfiles
-cd ~/src/dotfiles
+git clone https://github.com/mdmfernandes/dotfiles.git ~/Projects/dotfiles
+cd ~/Projects/dotfiles
 
-# Run automated configuration script
-./autocfg.sh
+ln -s "$PWD/nvim" ~/.config/nvim
+ln -s "$PWD/yazi" ~/.config/yazi
+ln -s "$PWD/starship/starship.toml" ~/.config/starship.toml
+ln -s "$PWD/hypr/bindings.lua" ~/.config/hypr/bindings.lua
+mkdir -p ~/.config/tmux && ln -s "$PWD/tmux/tmux.conf" ~/.config/tmux/tmux.conf
+ln -s "$PWD/zsh/zshenv" ~/.zshenv
+mkdir -p ~/.config/zsh
+ln -s "$PWD/zsh/zshrc" ~/.config/zsh/.zshrc
+for f in aliases.zsh functions.zsh completions; do ln -s "$PWD/zsh/$f" ~/.config/zsh/$f; done
+
+# Copied, not linked: fill in the [user] section afterwards
+mkdir -p ~/.config/git && cp git/gitconfig.example ~/.config/git/config
 ```
 
-The script will:
-
-- Install required applications
-- Configure Git with auto-rebase settings
-- Install and configure Zsh with plugins
-- Install and configure Tmux with tpm
-- Copy Neovim configuration
-- Setup linters and formatters
-
-**Optional tools** (disabled by default):
-
-- WezTerm (set `wezterm=true` in autocfg.sh)
-
-## Manual Setup
-
-If you prefer manual configuration read the _autocfg.sh_ and follow the steps.
+Neovim installs its plugins on the first start, and tmux installs tpm and its plugins on the first start.
 
 ## Fonts
 
@@ -62,7 +57,7 @@ Font](https://github.com/ryanoasis/nerd-fonts/tree/master/patched-fonts/JetBrain
 
 The repository includes configurations for:
 
-- **Python**: ruff, pylint, black, mypy
+- **Python**: ruff, mypy
 - **Lua**: stylua
 - **Markdown**: markdownlint
 - **YAML**: yamllint
@@ -74,7 +69,6 @@ See `AGENTS.md` for usage instructions.
 
 ```text
 .
-├── autocfg.sh          # Automated configuration script
 ├── README.md           # This file
 ├── AGENTS.md           # Developer guidelines
 ├── nvim/               # Neovim configurations
@@ -82,9 +76,10 @@ See `AGENTS.md` for usage instructions.
 ├── zsh/                # Zsh configurations
 ├── git/                # Git configurations
 ├── gdb/                # GDB configurations
-├── wezterm/            # WezTerm configurations
 ├── yazi/               # Yazi configurations
 ├── ghostty/            # Ghostty configurations
+├── hypr/               # Hyprland keybindings (Omarchy)
+├── starship/           # Starship prompt configuration
 └── lang/               # Language-specific linting configs
 ```
 
@@ -92,16 +87,17 @@ See `AGENTS.md` for usage instructions.
 
 ### Zsh Customization
 
-Edit `zsh/custom.zsh` for personal aliases and settings.
+Put machine-specific aliases and settings in `~/.config/zsh/custom.zsh` (not tracked in the repo).
 
 ### Neovim Plugins
 
-Plugins are managed by [lazy.nvim](https://github.com/folke/lazy.nvim).
+Plugins are managed by Neovim's built-in `vim.pack`: one file per plugin in `nvim/plugin/`, with versions pinned
+in `nvim/nvim-pack-lock.json`.
 
 ### Tmux Plugins
 
-Plugins are managed by [tpm](https://github.com/tmux-plugins/tpm). The file `.tmux.conf.local` can be used for custom
-configurations (for an example, see `tmux.conf.remote`)
+Plugins are managed by [tpm](https://github.com/tmux-plugins/tpm). Put machine-specific settings in
+`~/.config/tmux/tmux.conf.local` (not tracked in the repo).
 
 ## License
 
