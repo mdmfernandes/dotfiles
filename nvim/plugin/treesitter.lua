@@ -82,6 +82,14 @@ local treesitter = require("nvim-treesitter")
 treesitter.setup()
 treesitter.install(parsers)
 
+-- Highlight with treesitter (the main branch doesn't start it): pcall skips filetypes without a parser
+vim.api.nvim_create_autocmd("FileType", {
+    group = vim.api.nvim_create_augroup("TreesitterStart", { clear = true }),
+    callback = function(ev)
+        pcall(vim.treesitter.start, ev.buf)
+    end,
+})
+
 
 -- Treesitter SELinux parser
 vim.api.nvim_create_autocmd("User", {

@@ -12,19 +12,22 @@ local severities = {
     F = vim.diagnostic.severity.ERROR,
 }
 
-return {
-    cmd = "selint",
-    stdin = false,
-    stream = "stdout",
-    -- Set working directory to the parent directory of the file to be linted
-    cwd = vim.fs.dirname(vim.api.nvim_buf_get_name(0)),
-    args = {
-        "--disable=E-003", -- Nonexistent user listed in fc file
-        "--disable=E-004", -- Nonexistent role listed in fc file
-        "--disable=E-005", -- Nonexistent type listed in fc file
-    },
-    ignore_exitcode = true,
-    parser = require("lint.parser").from_pattern(pattern, groups, severities, {
-        ["source"] = "selint",
-    }),
-}
+local parser = require("lint.parser").from_pattern(pattern, groups, severities, { source = "selint" })
+
+-- A function, so nvim-lint builds the linter on each run and `cwd` follows the buffer being linted
+return function()
+    return {
+        cmd = "selint",
+        stdin = false,
+        stream = "stdout",
+        -- Set working directory to the parent directory of the file to be linted
+        cwd = vim.fs.dirname(vim.api.nvim_buf_get_name(0)),
+        args = {
+            "--disable=E-003", -- Nonexistent user listed in fc file
+            "--disable=E-004", -- Nonexistent role listed in fc file
+            "--disable=E-005", -- Nonexistent type listed in fc file
+        },
+        ignore_exitcode = true,
+        parser = parser,
+    }
+end

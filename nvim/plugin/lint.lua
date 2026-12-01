@@ -20,17 +20,18 @@ lint.linters_by_ft = {
 ---------------------
 -- Linters options --
 ---------------------
-local conf_lang_dir = vim.env.XDG_CONFIG_HOME or vim.fn.expand("~/.config") .. "/lang/"
+-- The repo's root config symlinks (~/.config/nvim links to <repo>/nvim)
+local repo = vim.fs.dirname(vim.fn.resolve(vim.fn.stdpath("config")))
 
 -- markdownlint - the name of the config needs to be .markdownlint.yaml or .markdownlint.json
 lint.linters["markdownlint-cli2"].args = {
-    "--config", conf_lang_dir .. ".markdownlint.yaml",
+    "--config", repo .. "/.markdownlint.yaml",
     "--"
 }
 
 -- yamllint
 lint.linters.yamllint.args = {
-    "--config-file", conf_lang_dir .. "yamllint.yaml",
+    "--config-file", repo .. "/.yamllint.yaml",
     "--format", "parsable",
     "-"
 }

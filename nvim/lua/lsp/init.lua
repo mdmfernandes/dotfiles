@@ -15,6 +15,11 @@ vim.api.nvim_create_autocmd("LspAttach", {
         -- Get current buffer
         local bufnr = ev.buf
 
+        -- Hover comes from Pyright, not ruff (https://docs.astral.sh/ruff/editors/setup/#neovim)
+        if client.name == "ruff" then
+            client.server_capabilities.hoverProvider = false
+        end
+
         -- Key mappings
         require("lsp.mappings").setup(client, bufnr)
 
@@ -23,11 +28,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
 
         --  Code lenses
         require("lsp.codelens").setup(client, bufnr)
-
-        -- Inlay hints
-        if client.server_capabilities.inlayHintProvider then
-            vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled(), { bufnr = bufnr })
-        end
 
         -- Code context (navic)
         if client.server_capabilities.documentSymbolProvider then
@@ -38,6 +38,9 @@ vim.api.nvim_create_autocmd("LspAttach", {
         require("lsp.commands").setup(client, bufnr)
     end,
 })
+
+-- Inlay hints for every buffer whose server supports them (toggle with <Leader>th)
+vim.lsp.inlay_hint.enable(true)
 
 -- Enable LSP servers
 vim.lsp.enable({

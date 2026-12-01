@@ -20,3 +20,6 @@ require("lsp")
 -- Disable built-in plugins
 -- ftplugin mappings may conflict with treesitter textobjects mappings
 vim.g.no_plugin_maps = true
+-- netrw: yazi is the file explorer; also stops its remote-path warnings
+vim.g.loaded_netrw = 1
+vim.g.loaded_netrwPlugin = 1

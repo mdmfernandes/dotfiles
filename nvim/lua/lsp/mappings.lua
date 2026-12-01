@@ -8,7 +8,12 @@ local function mappings(client, bufnr)
         vim.keymap.set(mode, target, source, { buffer = bufnr, desc = desc })
     end
 
-    local tb = require("telescope.builtin")
+    -- Telescope pickers, required on use so attaching a server doesn't load telescope.builtin
+    local function tb(picker)
+        return function()
+            require("telescope.builtin")[picker]()
+        end
+    end
 
     -- Display hover information about the symbol under the cursor
     -- Not needed anymore since it's enabled by default
@@ -17,9 +22,9 @@ local function mappings(client, bufnr)
     buf_map("n", "gd", vim.lsp.buf.definition, "Jump to the definition of the symbol under the cursor")
     buf_map("n", "gD", vim.lsp.buf.declaration, "Jump to the declaration of the symbol under the cursor")
     -- Replace default list by telescope
-    buf_map("n", "gri", tb.lsp_implementations, "Find all the implementations for the symbol under the cursor")
+    buf_map("n", "gri", tb("lsp_implementations"), "Find all the implementations for the symbol under the cursor")
     -- Replace default list by telescope
-    buf_map("n", "grr", tb.lsp_references, "List all the references to the symbol under the cursor")
+    buf_map("n", "grr", tb("lsp_references"), "List all the references to the symbol under the cursor")
 
     -- Language specific mappings
     if client.name == "clangd" then
@@ -28,17 +33,15 @@ local function mappings(client, bufnr)
     end
 
     -- Show LSP symbols, if supported.
-    local documentSymbol = require("vim.lsp.protocol").Methods.textDocument_documentSymbol
-    if client:supports_method(documentSymbol) then
+    if client:supports_method("textDocument/documentSymbol") then
         -- Document symbols. If not supported by the LSP client it uses
         -- Treesitter to show the symbols (defined in telescope.lua).
-        buf_map("n", "<Leader>ls", tb.lsp_document_symbols, "Show LSP symbols (document)")
-        buf_map("n", "<Leader>lS", tb.lsp_dynamic_workspace_symbols, "Show LSP symbols (workspace)")
+        buf_map("n", "<Leader>ls", tb("lsp_document_symbols"), "Show LSP symbols (document)")
+        buf_map("n", "<Leader>lS", tb("lsp_dynamic_workspace_symbols"), "Show LSP symbols (workspace)")
     end
 
     -- Toggle LSP inlay hints, if supported.
-    local inlayHint = require("vim.lsp.protocol").Methods.textDocument_inlayHint
-    if client:supports_method(inlayHint) then
+    if client:supports_method("textDocument/inlayHint") then
         buf_map("n", "<Leader>th", function()
             vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled())
         end, "Toggle LSP inlay hints")

@@ -15,32 +15,18 @@ require("gitsigns").setup({
 
         -- Navigation
         buf_map("n", "[g", function()
-            if vim.wo.diff then
-                return "[g"
-            end
-            vim.schedule(function()
-                gs.prev_hunk()
-            end)
-            return "<Ignore>"
-        end, { expr = true, desc = "Goto previous git hunk" })
-
+            gs.nav_hunk("prev")
+        end, { desc = "Goto previous git hunk" })
         buf_map("n", "]g", function()
-            if vim.wo.diff then
-                return "]g"
-            end
-            vim.schedule(function()
-                gs.next_hunk()
-            end)
-            return "<Ignore>"
-        end, { expr = true, desc = "Goto next git hunk" })
+            gs.nav_hunk("next")
+        end, { desc = "Goto next git hunk" })
 
         -- Actions
-        buf_map({ "n", "v" }, "<Leader>ga", gs.stage_hunk, { desc = "Git stage hunk" })
+        buf_map({ "n", "v" }, "<Leader>ga", gs.stage_hunk, { desc = "Git stage/unstage hunk" })
         buf_map({ "n", "v" }, "<Leader>gr", gs.reset_hunk, { desc = "Git reset hunk" })
-        buf_map("n", "<Leader>gu", gs.undo_stage_hunk, { desc = "Git undo stage hunk" })
         buf_map("n", "<Leader>gp", gs.preview_hunk, { desc = "Git preview hunk" })
         buf_map("n", "<Leader>gA", gs.stage_buffer, { desc = "Git stage buffer" })
-        buf_map("n", "<Leader>gR", gs.reset_buffer, { desc = "Git reset bufferhunk" })
+        buf_map("n", "<Leader>gR", gs.reset_buffer, { desc = "Git reset buffer" })
         --buf_map("n", "<Leader>gd", gs.diffthis)
         buf_map("n", "<Leader>gD", function()
             gs.diffthis("~")
@@ -48,7 +34,7 @@ require("gitsigns").setup({
         buf_map("n", "<Leader>gb", function()
             gs.blame_line({ full = true })
         end, { desc = "Git blame current line" })
-        buf_map("n", "<Leader>gt", gs.toggle_deleted, { desc = "Git toggle deleted source" })
+        buf_map("n", "<Leader>gt", gs.preview_hunk_inline, { desc = "Git preview hunk inline" })
 
         -- Text objects
         buf_map({ "o", "x" }, "ig", gs.select_hunk, { desc = "Git select current hunk" })
