@@ -15,6 +15,8 @@ else
     alias ls='ls --color=auto'
     alias la='ls -lAh'
 fi
+alias ll='ls'
+alias l='ls'
 
 # cd
 alias ...=../..

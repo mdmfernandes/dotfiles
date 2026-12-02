@@ -103,14 +103,20 @@ zstyle ':completion:*:*:kill:*:processes' list-colors '=(#b) #([0-9]#)*=0=01;31'
 
 # Load completion (zsh-completions installs into /usr/share/zsh/site-functions, which is already in $fpath)
 fpath=("${ZDOTDIR}/completions" $fpath)                         # own completions (e.g. _omarchy)
-# The full check (compaudit, ~20ms) runs only when the dump is over a day old; `touch` restarts the clock, as
-# compinit only rewrites the dump when the completion files change
+# `compinit -C` trusts the dump and never sees added completions, so the full compinit (compaudit, ~10ms more) runs
+# when the dump is over a day old or an $fpath directory changed since; `touch` restarts the clock, as compinit only
+# rewrites the dump when the completion files change
 autoload -Uz compinit
-if [[ -n ${ZSH_CACHE}/zcompdump(#qN.mh+24) ]]; then
-    compinit -d "${ZSH_CACHE}/zcompdump" && touch "${ZSH_CACHE}/zcompdump"
-else
-    compinit -C -d "${ZSH_CACHE}/zcompdump"
-fi
+() {
+    setopt localoptions caseglob # nocaseglob (above) lists every directory on each path instead of checking it
+    local dump="${ZSH_CACHE}/zcompdump"
+    local -a stale=(${dump}(N.mh+24) ${^fpath}(N-/e:'[[ $REPLY -nt $dump ]]':))
+    if (( $#stale )); then
+        compinit -d "$dump" && touch "$dump"
+    else
+        compinit -C -d "$dump"
+    fi
+}
 
 
 #### Vi mode ##################################################################
