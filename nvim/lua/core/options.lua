@@ -7,7 +7,19 @@ local o = vim.opt
 o.mouse = "" -- disable mouse
 o.updatetime = 100 -- Refresh time
 o.history = 50 -- Command line history
-o.clipboard = vim.env.SSH_CONNECTION and "" or "unnamedplus" -- Sync with system clipboard, but not over SSH
+o.clipboard = "unnamedplus" -- Sync with system clipboard
+if vim.env.SSH_CONNECTION then
+    local osc52 = require("vim.ui.clipboard.osc52")
+    -- Copy via OSC 52; paste from nvim's own register, since many terminals don't answer OSC 52 reads
+    local function paste()
+        return { vim.fn.split(vim.fn.getreg(""), "\n"), vim.fn.getregtype("") }
+    end
+    vim.g.clipboard = {
+        name = "OSC 52 (copy only)",
+        copy = { ["+"] = osc52.copy("+"), ["*"] = osc52.copy("*") },
+        paste = { ["+"] = paste, ["*"] = paste },
+    }
+end
 -- Better buffer splitting
 o.splitright = true
 o.splitbelow = true
