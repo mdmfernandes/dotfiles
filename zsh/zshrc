@@ -41,7 +41,7 @@ mkdir -p "$ZSH_STATE" "$ZSH_CACHE"
 #### Options ##################################################################
 setopt autocd               # if only directory path is entered, cd there.
 setopt autopushd            # make cd push the old directory onto the directory stack
-setopt cdsilent             # don't print the working directory after a `cd`
+setopt cdsilent 2>/dev/null # don't print the working directory after a `cd` (zsh >= 5.8)
 setopt extendedglob         # extended globbing. Allows using regular expressions with *
 setopt histignorealldups    # if a new command is a duplicate, remove the older one
 setopt histignorespace      # ignore commands that start with space
