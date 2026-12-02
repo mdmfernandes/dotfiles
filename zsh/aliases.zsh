@@ -12,9 +12,18 @@ if exists eza; then
     alias lsz='ls --sort=size'      # biggest last
     alias l.='ls -d .*'
 else
-    alias ls='ls --color=auto'
-    alias la='ls -lAh'
+    alias ls='ls -lh --color=auto --group-directories-first'
+    alias la='ls -A'
+    if exists tree; then
+        alias lt='tree -L 2 -C --dirsfirst'
+        alias lta='lt -a'
+    fi
+    alias ltm='ls -tr'  # newest last
+    alias lsz='ls -Sr'  # biggest last
+    alias l.='ls -d .*'
 fi
+alias ll='ls'
+alias l='ls'
 
 # cd
 alias ...=../..

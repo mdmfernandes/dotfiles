@@ -19,7 +19,15 @@ exists() {
     command -v "$1" >/dev/null 2>&1
 }
 
-# User-installed apps (e.g. starship, fzf, and Debian's batcat/fdfind linked as bat/fd)
+# Debian/Ubuntu ship bat and fd as batcat and fdfind: link them under their usual names
+for cmd in bat:batcat fd:fdfind; do
+    if ! exists "${cmd%%:*}" && exists "${cmd#*:}"; then
+        mkdir -p "$HOME/.local/bin" && ln -s "$(command -v "${cmd#*:}")" "$HOME/.local/bin/${cmd%%:*}"
+    fi
+done
+unset cmd
+
+# User-installed apps (e.g. starship, fzf, and the bat/fd links above)
 if [[ -d "$HOME/.local/bin" ]]; then
     path=("$HOME/.local/bin" $path)
 fi

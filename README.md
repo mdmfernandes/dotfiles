@@ -48,11 +48,9 @@ done
 git clone --depth 1 https://github.com/jeffreytse/zsh-vi-mode ~/.local/share/zsh/plugins/zsh-vi-mode
 git clone --depth 1 https://github.com/junegunn/fzf ~/.local/share/fzf && ~/.local/share/fzf/install --bin
 ln -s ~/.local/share/fzf/bin/fzf ~/.local/bin/fzf
-
-# Debian/Ubuntu name bat and fd batcat and fdfind
-ln -s "$(command -v batcat)" ~/.local/bin/bat
-ln -s "$(command -v fdfind)" ~/.local/bin/fd
 ```
+
+On Debian/Ubuntu, zsh links `batcat` and `fdfind` into `~/.local/bin` as `bat` and `fd`.
 
 ## Fonts
 
