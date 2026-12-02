@@ -100,3 +100,13 @@ o.rebind("SUPER + TAB", "Recent workspace", function() ws_step(1) end)
 o.rebind("SUPER + SHIFT + TAB", "Recent workspace (reverse)", function() ws_step(-1) end)
 hl.bind("SUPER + SUPER_L", ws_commit, { release = true, transparent = true, non_consuming = true, ignore_mods = true })
 hl.bind("SUPER + SUPER_R", ws_commit, { release = true, transparent = true, non_consuming = true, ignore_mods = true })
+
+-- Browser on SUPER+B, private window on SUPER+SHIFT+B
+-- (Omarchy's SUPER+SHIFT+B was: Browser).
+o.bind("SUPER + B", "Browser", { omarchy = "browser" })
+o.rebind("SUPER + SHIFT + B", "Browser (private)", { omarchy = "browser --private" })
+hl.unbind("SUPER + SHIFT + ALT + B") -- now on SUPER+SHIFT+B
+
+-- Floating terminal on SUPER+SHIFT+RETURN, for quick one-off commands
+-- (Omarchy's SUPER+SHIFT+RETURN was: Browser, now on SUPER+B).
+o.rebind("SUPER + SHIFT + RETURN", "Terminal (floating)", "omarchy-launch-tui --app-id=org.omarchy.terminal zsh")
