@@ -146,6 +146,7 @@ function example() {
 ├── yazi/               # Yazi configurations
 ├── hypr/               # Hyprland keybindings (Omarchy)
 ├── starship/           # Starship prompt configuration
+├── claude/             # Claude Code status line
 └── lang/               # Language-specific linter/formatter configs
 ```
 
