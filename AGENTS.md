@@ -145,6 +145,7 @@ function example() {
 ├── gdb/                # GDB configurations
 ├── yazi/               # Yazi configurations
 ├── starship/           # Starship prompt configuration
+├── claude/             # Claude Code status line
 └── lang/               # Language-specific linter/formatter configs
 ```
 
