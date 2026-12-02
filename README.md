@@ -99,6 +99,9 @@ See `AGENTS.md` for usage instructions.
 
 Put machine-specific aliases and settings in `~/.config/zsh/custom.zsh` (not tracked in the repo).
 
+Put the environment modules a machine needs (`module use`, `module load`) in `~/.config/zsh/modules.zsh`: it runs
+before the aliases.
+
 ### Neovim Plugins
 
 Plugins are managed by Neovim's built-in `vim.pack`: one file per plugin in `nvim/plugin/`, with versions pinned

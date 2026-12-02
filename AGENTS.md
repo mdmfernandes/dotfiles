@@ -163,6 +163,7 @@ function example() {
 - Aliases in `aliases.zsh`
 - Functions in `functions.zsh`
 - Machine-specific configs in `~/.config/zsh/custom.zsh` (not in the repo)
+- Machine-specific environment modules in `~/.config/zsh/modules.zsh` (not in the repo), sourced before the aliases
 - ZDOTDIR set to `$HOME/.config/zsh`
 
 ## Adding New Configurations

@@ -267,6 +267,10 @@ if [[ "${TERM}" != "dumb" ]] && exists starship; then
 fi
 
 
+#### Environment modules ######################################################
+# Not in the repo: `module use`/`module load` for this machine, before the aliases use them
+[[ -r "${ZDOTDIR}/modules.zsh" ]] && source "${ZDOTDIR}/modules.zsh"
+
 #### Source aliases, functions, and machine-specific configurations ###########
 [[ -r "${ZDOTDIR}/aliases.zsh" ]] && source "${ZDOTDIR}/aliases.zsh"
 [[ -r "${ZDOTDIR}/functions.zsh" ]] && source "${ZDOTDIR}/functions.zsh"
