@@ -2,6 +2,10 @@
 
 # See https://git-scm.com/docs/git-config
 
+# Per machine: uncomment on machines with large repos (speeds up `git status` and the prompt).
+# For repos still slow after this, enable fsmonitor in that repo only: `git config core.fsmonitor true`
+# [core]
+# 	untrackedCache = true
 [init]
 	defaultBranch = main
 [pull]

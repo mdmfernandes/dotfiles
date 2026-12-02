@@ -3,11 +3,22 @@
 add_newline = true
 command_timeout = 200
 format = "$directory$git_branch$git_status$all"
-right_format = "$cmd_duration${custom.disk}"
+right_format = "$cmd_duration($username$hostname )${custom.disk}"
+
+# user@host on the right (shown only over SSH or as root)
+[username]
+format = "[$user]($style)"
+style_user = "yellow dimmed"
+style_root = "red dimmed"
+
+[hostname]
+format = "[@](bright-black)[$hostname]($style)"
+style = "green dimmed"
 
 [character]
 error_symbol = "[✗](bold red)"
 success_symbol = "[➜](bold green)"
+vimcmd_symbol = "[](bold green)"
 
 [directory]
 truncate_to_repo = false
@@ -19,6 +30,7 @@ format = "[$symbol$branch(:$remote_branch)]($style) "
 [git_status]
 format     = "([$conflicted$stashed$deleted$renamed$modified$staged$untracked$ahead_behind]($style))"
 style      = "cyan"
+ignore_submodules = true  # scanning submodules is slow in repos with many of them
 conflicted = "[ ${count} ](bold red)"
 stashed    = "[ ${count} ](purple)"
 deleted    = "[ ${count} ](red)"
@@ -41,3 +53,19 @@ if [ -n "$STARSHIP_DISK_CMD" ]; then eval "$STARSHIP_DISK_CMD"; else df -P . | a
 when = true
 shell = ["sh"]
 format = "$output"
+
+# slow modules: battery is never used, pulumi walks parent dirs, JVM ones start a JVM
+[battery]
+disabled = true
+
+[pulumi]
+disabled = true
+
+[java]
+disabled = true
+
+[scala]
+disabled = true
+
+[kotlin]
+disabled = true
