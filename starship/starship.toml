@@ -3,7 +3,17 @@
 add_newline = true
 command_timeout = 200
 format = "$directory$git_branch$git_status$all"
-right_format = "$cmd_duration${custom.disk}"
+right_format = "$cmd_duration($username$hostname )${custom.disk}"
+
+# user@host on the right (shown only over SSH or as root)
+[username]
+format = "[$user]($style)"
+style_user = "yellow dimmed"
+style_root = "red dimmed"
+
+[hostname]
+format = "[@](bright-black)[$hostname]($style)"
+style = "green dimmed"
 
 [character]
 error_symbol = "[✗](bold red)"
