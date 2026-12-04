@@ -52,7 +52,7 @@ markdownlint-cli2 "*.md"
 
 ```bash
 # Check shell scripts with shellcheck
-shellcheck lang/bitbake/oelint.sh
+shellcheck claude/statusline.sh
 ```
 
 ## Code Style Guidelines
