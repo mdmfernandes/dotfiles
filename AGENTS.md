@@ -31,6 +31,7 @@ ruff check path/to/file.py
 # Format Lua files with stylua (configured in lang/lua/stylua.toml)
 stylua nvim/**/*.lua
 stylua yazi/**/*.lua
+stylua hypr/**/*.lua
 ```
 
 **YAML:**
@@ -43,8 +44,8 @@ yamllint .
 **Markdown:**
 
 ```bash
-# Lint Markdown files with markdownlint (configured in lang/markdown/markdownlint.yaml)
-markdownlint "*.md"
+# Lint Markdown files with markdownlint-cli2 (configured in lang/markdown/markdownlint.yaml, linked as .markdownlint.yaml)
+markdownlint-cli2 "*.md"
 ```
 
 **Shell Scripts:**
@@ -61,8 +62,11 @@ shellcheck lang/bitbake/oelint.sh
 - **Formatting** (indentation, line length, line endings, encoding, whitespace): follow `.editorconfig`; formatters
   (e.g. `.stylua.toml` for Lua) take precedence for their languages
 - **Comments**: Use `--` for Lua, `#` for shell/config files
+- **One branch for every machine**: the configs run on Omarchy, other Arch desktops, Debian/Ubuntu servers and
+  locked-down work machines. Check for the tool or file a feature needs (`exists wl-copy`, `[[ -r file ]]`,
+  `if "command -v ..."` in tmux) rather than for Omarchy. Document Omarchy-only setup in `OMARCHY.md`
 
-### Lua Style (Neovim, Yazi)
+### Lua Style (Neovim, Yazi, Hyprland)
 
 - Use module pattern with local table exports
 - Example: `local M = {}` or `local U = {}` then `return M`
@@ -136,6 +140,7 @@ function example() {
 ```text
 .
 ├── README.md           # Documentation
+├── OMARCHY.md          # Omarchy differences and setup
 ├── .editorconfig       # Editor configuration
 ├── .gitignore          # Git exclusions
 ├── nvim/               # Neovim configurations
@@ -144,6 +149,7 @@ function example() {
 ├── git/                # Git configurations
 ├── gdb/                # GDB configurations
 ├── yazi/               # Yazi configurations
+├── hypr/               # Hyprland input settings and Omarchy keybindings
 ├── starship/           # Starship prompt configuration
 ├── claude/             # Claude Code status line
 └── lang/               # Language-specific linter/formatter configs
@@ -166,6 +172,15 @@ function example() {
 - Machine-specific configs in `~/.config/zsh/custom.zsh` (not in the repo)
 - Machine-specific environment modules in `~/.config/zsh/modules.zsh` (not in the repo), sourced before the aliases
 - ZDOTDIR set to `$HOME/.config/zsh`
+- Plugins from the system packages (`/usr/share/zsh/plugins`) or else clones in `~/.local/share/zsh/plugins`,
+  found by `zsh_plugin`
+
+### Hyprland
+
+- Each machine links one input file as `~/.config/hypr/input.lua`: `input.lua` (generic touchpad) or
+  `input.mac.lua` (Apple keyboard, MacBook trackpad); both use only Hyprland's API
+- `bindings.lua` uses Omarchy's `o` helpers, so it is only linked on Omarchy
+- Other machine-specific files (`monitors.lua`) stay in `~/.config/hypr/` and are not in the repo
 
 ## Adding New Configurations
 

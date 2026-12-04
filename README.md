@@ -13,6 +13,7 @@ Configurations for:
 - **Git** - Example config with diff, rebase and sorting defaults
 - **Yazi** - Terminal file manager with plugins
 - **Ghostty** - Modern terminal emulator
+- **Hyprland** - Per-machine input settings, plus keybindings for Omarchy
 - **GDB** - Debugger with pwndbg integration
 - **Language Tools** - Linters, formatters, and type checkers
 
@@ -33,15 +34,24 @@ mkdir -p ~/.config/tmux && ln -s "$PWD/tmux/tmux.conf" ~/.config/tmux/tmux.conf
 ln -s "$PWD/zsh/zshenv" ~/.zshenv
 mkdir -p ~/.config/zsh
 ln -s "$PWD/zsh/zshrc" ~/.config/zsh/.zshrc
-for f in aliases.zsh functions.zsh; do ln -s "$PWD/zsh/$f" ~/.config/zsh/$f; done
+for f in aliases.zsh functions.zsh completions; do ln -s "$PWD/zsh/$f" ~/.config/zsh/$f; done
+
+# With Hyprland: this machine's input settings (input.lua: generic touchpad; input.mac.lua: Apple keyboard and
+# MacBook trackpad), loaded from ~/.config/hypr/input.lua
+mkdir -p ~/.config/hypr && ln -s "$PWD/hypr/input.lua" ~/.config/hypr/input.lua
 
 # Copied, not linked: fill in the [user] section afterwards
 mkdir -p ~/.config/git && cp git/gitconfig.example ~/.config/git/config
 ```
 
-Neovim installs its plugins on the first start, and tmux installs tpm and its plugins on the first start.
+Neovim installs its plugins on the first start, and tmux installs tpm and its plugins on the first start. Yazi
+installs its plugins with `ya pkg install`.
 
-Zsh loads its plugins and fzf's key bindings from `~/.local/share`, and puts `~/.local/bin` on the `PATH`:
+On Omarchy, see [OMARCHY.md](OMARCHY.md) for what differs.
+
+Zsh loads each plugin from the system packages (`/usr/share/zsh/plugins`, e.g. Arch's `zsh-autosuggestions`), or
+else from a clone in `~/.local/share/zsh/plugins`. It gets fzf's key bindings from `fzf --zsh` (fzf >= 0.48), and
+puts `~/.local/bin` on the `PATH`. Without the packages, clone them:
 
 ```bash
 for p in zsh-autosuggestions zsh-completions zsh-history-substring-search zsh-syntax-highlighting; do
@@ -63,6 +73,7 @@ Font](https://github.com/ryanoasis/nerd-fonts/tree/master/patched-fonts/JetBrain
 ## Documentation
 
 - **README.md**: general information of the repository
+- **OMARCHY.md** - What differs on [Omarchy](https://omarchy.org), and its extra setup
 - **AGENTS.md** - Guidelines for contributors working on the repository. Contains build/lint/test commands and code
   style guidelines
 
@@ -83,6 +94,7 @@ See `AGENTS.md` for usage instructions.
 ```text
 .
 ├── README.md           # This file
+├── OMARCHY.md         # Omarchy notes and setup
 ├── AGENTS.md           # Developer guidelines
 ├── nvim/               # Neovim configurations
 ├── tmux/               # Tmux configurations
@@ -91,6 +103,7 @@ See `AGENTS.md` for usage instructions.
 ├── gdb/                # GDB configurations
 ├── yazi/               # Yazi configurations
 ├── ghostty/            # Ghostty configurations
+├── hypr/               # Hyprland input settings and Omarchy keybindings
 ├── starship/           # Starship prompt configuration
 └── lang/               # Language-specific linting configs
 ```
@@ -113,6 +126,14 @@ in `nvim/nvim-pack-lock.json`.
 
 Plugins are managed by [tpm](https://github.com/tmux-plugins/tpm). Put machine-specific settings in
 `~/.config/tmux/tmux.conf.local` (not tracked in the repo).
+
+The CPU/memory and network-bandwidth items are off by default. To show them in the status bar, add to
+`tmux.conf.local`:
+
+```tmux
+set -g @bar-sysstat on   # CPU and memory
+set -g @bar-network on   # network bandwidth
+```
 
 ## License
 
