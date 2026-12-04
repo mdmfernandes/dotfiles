@@ -23,24 +23,14 @@ lint.linters_by_ft = {
 -- The repo's root config symlinks (~/.config/nvim links to <repo>/nvim)
 local repo = vim.fs.dirname(vim.fn.resolve(vim.fn.stdpath("config")))
 
--- markdownlint - the name of the config needs to be .markdownlint.yaml or .markdownlint.json
+-- markdownlint: --config is the base config, a project's .markdownlint.* overrides it ("-" reads stdin)
 lint.linters["markdownlint-cli2"].args = {
     "--config",
     repo .. "/.markdownlint.yaml",
-    "--",
-}
-
--- yamllint
-lint.linters.yamllint.args = {
-    "--config-file",
-    repo .. "/.yamllint.yaml",
-    "--format",
-    "parsable",
     "-",
 }
 
--- oelint-adv
--- require("lint.linters.oelint-adv").cmd = "oelint.sh"
+-- yamllint: a project's .yamllint wins, else ~/.config/yamllint/config (see README)
 
 --------------------
 -- Custom linters --
@@ -48,12 +38,12 @@ lint.linters.yamllint.args = {
 -- SELint
 lint.linters.selint = require("linters.selint")
 
--- Try to lint after reading the file into the buffer, after writing the file,
--- when leaving insert mode.
+-- Lint after reading or writing the file. When leaving insert mode, only run the linters that read the buffer
+-- (stdin): the others (mypy, ansible-lint...) read the file on disk, which has not changed.
 local lint_au = vim.api.nvim_create_augroup("LintGroup", { clear = true })
 vim.api.nvim_create_autocmd({ "BufRead", "BufWritePost", "InsertLeave" }, {
     group = lint_au,
-    callback = function()
-        lint.try_lint()
+    callback = function(ev)
+        lint.try_lint(nil, ev.event == "InsertLeave" and { filter = "stdin" } or nil)
     end,
 })

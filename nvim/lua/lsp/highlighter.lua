@@ -5,6 +5,7 @@ local highlight_au = vim.api.nvim_create_augroup("LspDocumentHighlight", {})
 
 local function document_highlight(client, bufnr)
     if client:supports_method("textDocument/documentHighlight") then
+        vim.api.nvim_clear_autocmds({ group = highlight_au, buffer = bufnr })
         vim.api.nvim_create_autocmd({ "CursorHold", "CursorHoldI" }, {
             group = highlight_au,
             buffer = bufnr,

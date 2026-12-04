@@ -31,6 +31,8 @@ ln -s "$PWD/starship/starship.toml" ~/.config/starship.toml
 # Claude Code: also set "statusLine": {"type": "command", "command": "~/.claude/statusline.sh"} in ~/.claude/settings.json
 ln -s "$PWD/claude/statusline.sh" ~/.claude/statusline.sh
 mkdir -p ~/.config/tmux && ln -s "$PWD/tmux/tmux.conf" ~/.config/tmux/tmux.conf
+# yamllint config for projects without their own (Neovim's linter uses it too)
+mkdir -p ~/.config/yamllint && ln -s "$PWD/lang/yaml/yamllint.yaml" ~/.config/yamllint/config
 ln -s "$PWD/zsh/zshenv" ~/.zshenv
 mkdir -p ~/.config/zsh
 ln -s "$PWD/zsh/zshrc" ~/.config/zsh/.zshrc
