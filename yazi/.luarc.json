@@ -1,0 +1,6 @@
+{
+  "$schema": "https://raw.githubusercontent.com/LuaLS/vscode-lua/master/setting/schema.json",
+  "runtime.version": "Lua 5.4",
+  "diagnostics.globals": ["ya", "ui", "cx", "fs", "ps", "rt", "th", "Command", "Url", "Status", "Header", "Tab"],
+  "workspace.checkThirdParty": false
+}
