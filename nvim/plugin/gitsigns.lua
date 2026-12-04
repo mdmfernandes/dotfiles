@@ -36,8 +36,6 @@ require("gitsigns").setup({
         -- Text objects
         buf_map({ "o", "x" }, "ig", gs.select_hunk, { desc = "Git select current hunk" })
     end,
-    -- Highlight changed words within changed lines (buffer, previews, unified diff)
-    word_diff = true,
     -- Git signs
     signs = {
         add = { text = "+" },
