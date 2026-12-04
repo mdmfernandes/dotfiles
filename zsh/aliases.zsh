@@ -92,9 +92,6 @@ alias chown='chown --preserve-root'
 alias chmod='chmod --preserve-root'
 alias chgrp='chgrp --preserve-root'
 
-# fzf
-alias -g Z='| fzf'
-
 # Disks
 alias df='df -h'
 alias dud='du -d 1 -h'        # Size of files at depth 1 in current location

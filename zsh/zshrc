@@ -206,13 +206,12 @@ export BROWSER="${BROWSER:-omarchy-launch-browser}"
 # FZF (ANSI colours only, so it follows the Omarchy theme)
 if exists fzf; then
     export FZF_COMPLETION_TRIGGER="'"
+
+    # Applies to every fzf, including other programs' scripts (e.g. `omarchy pkg install`):
+    # keep it to general behaviour, and put file-specific options in fzf_file_opts below
     export FZF_DEFAULT_OPTS="
-    --no-mouse --height=50% -1 --reverse --multi --inline-info
-    --preview '([[ -d {} ]] && eza --tree --level=2 --color=always {}) || bat --style=numbers --color=always {}'
-    --preview-window='right:hidden:wrap'
-    --bind='ctrl-v:execute(bat --paging=always --style=numbers {})'
-    --bind='ctrl-e:execute(nvim {})'
-    --bind='ctrl-p:toggle-preview'
+    --no-mouse --reverse --multi --info=inline
+    --bind='alt-p:toggle-preview'
     --bind='ctrl-d:half-page-down'
     --bind='ctrl-u:half-page-up'
     --bind='ctrl-a:select-all'
@@ -224,17 +223,30 @@ if exists fzf; then
     export FZF_ALT_C_COMMAND="${fzf_fd} --type d"
     unset fzf_fd
 
+    # Options for the shell's own file/dir pickers (Ctrl-T, Alt-C, ' completion)
+    fzf_file_opts="--height=50% -1
+    --preview '([[ -d {} ]] && eza --tree --level=2 --color=always {}) || bat --style=numbers --color=always {}'
+    --preview-window='right:hidden:wrap'
+    --bind='ctrl-v:execute(bat --paging=always --style=numbers {})'
+    --bind='ctrl-e:execute(nvim {})'"
+    export FZF_CTRL_T_OPTS=${fzf_file_opts}
+    export FZF_ALT_C_OPTS=${fzf_file_opts}
+    export FZF_COMPLETION_OPTS=${fzf_file_opts}
+    unset fzf_file_opts
+
+    # Ctrl-R: hidden preview (alt-p) showing the full text of long or multi-line commands
+    export FZF_CTRL_R_OPTS="--preview 'echo {2..}' --preview-window='down:6:hidden:wrap'"
+
     # Use fd to list path and directory candidates for completion ($1 is the base path to start traversal)
     _fzf_compgen_path() {
-        fd --hidden --follow --exclude ".git" . "$1"
+        fd --hidden --follow --exclude ".git" --exclude "node_modules" . "$1"
     }
     _fzf_compgen_dir() {
-        fd --type d --hidden --follow --exclude ".git" . "$1"
+        fd --type d --hidden --follow --exclude ".git" --exclude "node_modules" . "$1"
     }
 
     # Key bindings and autocompletion
-    source /usr/share/fzf/key-bindings.zsh
-    source /usr/share/fzf/completion.zsh
+    source <(fzf --zsh)
 fi
 
 # SSH using GPG keys
