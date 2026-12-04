@@ -8,8 +8,7 @@
 -- macOS app switching. Tap once to jump back to the previous workspace; hold
 -- Cmd and keep pressing Tab to go further back. Cmd+Shift+Tab goes the other
 -- way. Releasing Cmd (or pausing ~1s) ends the cycle.
--- Replaces Omarchy's defaults (SUPER+TAB was: Next workspace,
--- SUPER+SHIFT+TAB was: Previous workspace).
+-- Replaces Omarchy's SUPER+TAB / SUPER+SHIFT+TAB (see the rebinds below).
 local ws_mru = { history = {}, cycle = nil, index = 1, gen = 0 }
 local ws_file = (os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/hypr-ws-mru"
 
@@ -96,7 +95,9 @@ local function ws_step(dir)
     hl.timer(function() if ws_mru.gen == gen then ws_commit() end end, { timeout = 1000, type = "oneshot" })
 end
 
+-- Was: "Next workspace", hl.dsp.focus({ workspace = "m+1" })
 o.rebind("SUPER + TAB", "Recent workspace", function() ws_step(1) end)
+-- Was: "Previous workspace", hl.dsp.focus({ workspace = "m-1" })
 o.rebind("SUPER + SHIFT + TAB", "Recent workspace (reverse)", function() ws_step(-1) end)
 hl.bind("SUPER + SUPER_L", ws_commit, { release = true, transparent = true, non_consuming = true, ignore_mods = true })
 hl.bind("SUPER + SUPER_R", ws_commit, { release = true, transparent = true, non_consuming = true, ignore_mods = true })

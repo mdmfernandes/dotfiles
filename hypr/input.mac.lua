@@ -7,7 +7,7 @@ hl.config({
     input = {
         -- Use multiple keyboard layouts and switch between them with Left Alt + Right Alt (Right Alt stays AltGr).
         kb_layout = "pt,us",
-        kb_options = "caps:escape,grp:alt_altgr_toggle",
+        kb_options = "caps:escape,grp:alt_altgr_toggle,altwin:swap_lalt_lwin",
 
         -- Use a specific keyboard variant if needed (e.g. intl for international keyboards).
         kb_variant = "mac",
@@ -16,9 +16,6 @@ hl.config({
         -- Change speed of keyboard repeat.
         repeat_rate = 40,
         repeat_delay = 250,
-
-        -- Start with numlock on by default.
-        numlock_by_default = true,
 
         -- Increase sensitivity for mouse/trackpad (default: 0).
         sensitivity = 0.35,

@@ -6,6 +6,7 @@ nvim/spell/pt.utf-8.*
 .luarc.json
 !nvim/.luarc.json
 !yazi/.luarc.json
+!hypr/.luarc.json
 
 TODO.md
 
