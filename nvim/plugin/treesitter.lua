@@ -80,7 +80,12 @@ local parsers = {
 
 local treesitter = require("nvim-treesitter")
 treesitter.setup()
-treesitter.install(parsers)
+-- Parsers are built with the tree-sitter CLI: without it every start retries and fails
+if vim.fn.executable("tree-sitter") == 1 then
+    treesitter.install(parsers)
+else
+    vim.notify("tree-sitter CLI not found: treesitter parsers are not installed", vim.log.levels.WARN)
+end
 
 -- Highlight with treesitter (the main branch doesn't start it): pcall skips filetypes without a parser
 vim.api.nvim_create_autocmd("FileType", {

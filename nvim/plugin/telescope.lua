@@ -19,7 +19,7 @@ vim.pack.add({
 -- On a fresh install, vim.pack installs every plugin in the lockfile on the first `vim.pack.add` (before the hook
 -- above exists), so build FZF native here if it is missing
 local fzf_path = vim.fn.stdpath("data") .. "/site/pack/core/opt/telescope-fzf-native"
-if vim.fn.filereadable(fzf_path .. "/build/libfzf.so") == 0 then
+if vim.fn.filereadable(fzf_path .. "/build/libfzf.so") == 0 and vim.fn.executable("make") == 1 then
     vim.fn.system({ "make", "-C", fzf_path })
 end
 
@@ -51,19 +51,8 @@ telescope.setup({
         },
     },
     pickers = {
-        find_files = {
-            find_command = {
-                "fd",
-                "--type",
-                "f",
-                "--hidden",
-                "--no-ignore",
-                "--exclude",
-                ".git/",
-                "--exclude",
-                "node_modules/",
-            },
-        },
+        -- Telescope picks fd, fdfind, rg or find, whichever exists; file_ignore_patterns drops .git/ and node_modules/
+        find_files = { hidden = true, no_ignore = true },
         diagnostics = {
             wrap_results = false,
             layout_strategy = "vertical",
@@ -82,8 +71,8 @@ telescope.setup({
     },
 })
 
--- Load extensions
-telescope.load_extension("fzf")
+-- Load extensions (without a built fzf-native, e.g. no compiler, telescope keeps its own sorter)
+pcall(telescope.load_extension, "fzf")
 -- ui-select replaces vim.ui.select when it loads, which pulls in all of telescope's pickers: load it on the first call
 vim.ui.select = function(...)
     telescope.load_extension("ui-select")
