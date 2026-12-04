@@ -56,11 +56,11 @@ if exists zoxide; then
             builtin cd ~
         elif [[ -d $1 || $1 == [-+]* ]]; then
             builtin cd "$@"
-        elif z "$@"; then
+        elif z "$@" 2>/dev/null; then # hide zoxide's error, print ours below
             printf '\U000F17A9 '
             pwd
         else
-            echo "Error: Directory not found"
+            echo "cd: no directory or zoxide match for: $*" >&2
             return 1
         fi
     }
@@ -90,10 +90,22 @@ function gwa() {
     builtin cd "$wt_path"
 }
 
-# Remove a worktree and its branch, then cd to the main repo. Usage: gwr [worktree path] (default: current)
+# Remove a worktree and its branch, then cd to the main repo.
+# Usage: gwr [worktree path or name] (default: current)
 function gwr() {
-    local wt root common branch
-    wt=$(git -C "${1:-.}" rev-parse --show-toplevel) || return
+    local target="${1:-.}" wt root common branch
+    if [[ ! -d $target ]]; then
+        # Like `git worktree remove`: a name is the unique last path component(s) of a worktree
+        local -a wts=(${${(M)${(f)"$(git worktree list --porcelain)"}:#worktree *}#worktree })
+        local -a matches=(${(M)wts:#*/$target})
+        if (( ${#matches} != 1 )); then
+            echo "${#matches} worktrees match '${target}'"
+            return 1
+        fi
+        target="${matches[1]}"
+    fi
+
+    wt=$(git -C "$target" rev-parse --show-toplevel) || return
     common=$(git -C "$wt" rev-parse --path-format=absolute --git-common-dir) || return
     root="${common:h}"
     branch=$(git -C "$wt" branch --show-current)

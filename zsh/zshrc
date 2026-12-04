@@ -114,7 +114,7 @@ zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 zstyle ':completion:*:*:kill:*:processes' list-colors '=(#b) #([0-9]#)*=0=01;31'
 
 # Load completion
-fpath=("${ZSH_PLUGINS}/zsh-completions/src" $fpath)
+fpath=("${ZDOTDIR}/completions" "${ZSH_PLUGINS}/zsh-completions/src" $fpath)
 # `compinit -C` trusts the dump and never sees added completions, so the full compinit (compaudit, ~10ms more) runs
 # when the dump is over a day old or an $fpath directory changed since; `touch` restarts the clock, as compinit only
 # rewrites the dump when the completion files change
