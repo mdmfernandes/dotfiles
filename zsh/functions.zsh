@@ -115,6 +115,10 @@ function gwr() {
         return 1
     fi
 
+    local changes=$(git -C "$wt" status --short)
+    if [[ -n $changes ]]; then
+        echo -e "\e[33mUncommitted changes in ${wt:t}, lost on removal:\e[0m\n${changes}"
+    fi
     local prompt="Remove worktree ${wt:t}${branch:+ and delete branch ${branch}}?"
     if exists gum; then
         gum confirm "$prompt" || return 1

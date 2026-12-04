@@ -20,6 +20,7 @@ exists() {
 }
 
 # User-installed apps (e.g. starship, fzf, and the bat/fd links below); first, so the links below are found
+typeset -U path  # no duplicates; set before mise activates, which saves PATH and redoes its work if it changes
 path=("$HOME/.local/bin" $path)
 
 # Debian/Ubuntu ship bat and fd as batcat and fdfind: link them under their usual names
@@ -43,7 +44,7 @@ zsh_plugin() {
 }
 ZSH_STATE="${XDG_STATE_HOME:-$HOME/.local/state}/zsh"
 ZSH_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
-mkdir -p "$ZSH_STATE" "$ZSH_CACHE"
+[[ -d $ZSH_STATE && -d $ZSH_CACHE ]] || mkdir -p "$ZSH_STATE" "$ZSH_CACHE"
 
 
 #### Options ##################################################################
@@ -124,7 +125,7 @@ zstyle ':completion:*:*:kill:*:processes' list-colors '=(#b) #([0-9]#)*=0=01;31'
 
 # Load completion (own ones, e.g. _omarchy; a system zsh-completions is already in $fpath, a cloned one is added)
 fpath=("${ZDOTDIR}/completions" "${ZSH_PLUGINS}/zsh-completions/src"(N-/) $fpath)
-# `compinit -C` trusts the dump and never sees added completions, so the full compinit (compaudit, ~10ms more) runs
+# `compinit -C` trusts the dump and never sees added completions, so the full compinit runs
 # when the dump is over a day old or an $fpath directory changed since; `touch` restarts the clock, as compinit only
 # rewrites the dump when the completion files change
 autoload -Uz compinit
@@ -286,11 +287,14 @@ if exists fzf; then
     source <(fzf --zsh)
 fi
 
-# SSH using GPG keys
+# GPG (pinentry needs the tty) and SSH through gpg-agent (keys on a YubiKey/OpenPGP card, or listed in sshcontrol),
+# unless an agent is already there: a forwarded one over SSH, systemd's ssh-agent, 1Password...
 if exists gpgconf; then
-    export GPG_TTY=$(tty)
-    export SSH_AUTH_SOCK=$(gpgconf --list-dirs agent-ssh-socket)
-    gpgconf --launch gpg-agent
+    export GPG_TTY=$TTY
+    if [[ ! -S $SSH_AUTH_SOCK ]]; then
+        export SSH_AUTH_SOCK=$(gpgconf --list-dirs agent-ssh-socket)
+        [[ -S $SSH_AUTH_SOCK ]] || gpgconf --launch gpg-agent
+    fi
 fi
 
 # zoxide
@@ -320,6 +324,7 @@ fi
 
 # Auto Suggestions
 if zsh_plugin zsh-autosuggestions/zsh-autosuggestions.zsh; then
+    ZSH_AUTOSUGGEST_MANUAL_REBIND=1 # bind once at the first prompt, not on every prompt
     source "${REPLY}"
     ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=20
 fi
@@ -367,4 +372,4 @@ if zsh_plugin zsh-history-substring-search/zsh-history-substring-search.zsh; the
 fi
 
 #### Export $PATH #############################################################
-export -U PATH
+export PATH
