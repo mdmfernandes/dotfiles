@@ -76,4 +76,9 @@ vim.keymap.set("n", "<Leader>x", function()
 end, { desc = "Change current file to executable (u+x)" })
 
 -- Status of LSPs / formatters / linters
-vim.keymap.set("n", "<Leader>\\", require("core.status").setup, { desc = "Print active LSP sources, formatters, and linters" })
+vim.keymap.set(
+    "n",
+    "<Leader>\\",
+    require("core.status").setup,
+    { desc = "Print active LSP sources, formatters, and linters" }
+)

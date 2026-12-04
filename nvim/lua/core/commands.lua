@@ -43,8 +43,7 @@ vim.api.nvim_create_user_command("PackDelete", function(args)
 end, {
     nargs = "+",
     complete = function()
-        return vim
-            .iter(vim.pack.get())
+        return vim.iter(vim.pack.get())
             :map(function(p)
                 return p.spec.name
             end)

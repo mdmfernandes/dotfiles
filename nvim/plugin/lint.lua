@@ -1,6 +1,6 @@
 -- nvim-lint: https://github.com/mfussenegger/nvim-lint
 vim.pack.add({
-    { src = "https://github.com/mfussenegger/nvim-lint", name = "lint" }
+    { src = "https://github.com/mfussenegger/nvim-lint", name = "lint" },
 })
 
 local lint = require("lint")
@@ -25,15 +25,18 @@ local repo = vim.fs.dirname(vim.fn.resolve(vim.fn.stdpath("config")))
 
 -- markdownlint - the name of the config needs to be .markdownlint.yaml or .markdownlint.json
 lint.linters["markdownlint-cli2"].args = {
-    "--config", repo .. "/.markdownlint.yaml",
-    "--"
+    "--config",
+    repo .. "/.markdownlint.yaml",
+    "--",
 }
 
 -- yamllint
 lint.linters.yamllint.args = {
-    "--config-file", repo .. "/.yamllint.yaml",
-    "--format", "parsable",
-    "-"
+    "--config-file",
+    repo .. "/.yamllint.yaml",
+    "--format",
+    "parsable",
+    "-",
 }
 
 -- oelint-adv

@@ -2,7 +2,6 @@
 
 ---@type vim.lsp.Config
 return {
-    cmd = { "harper-ls", "--stdio" },
     filetypes = {
         "c",
         "cmake",
@@ -35,7 +34,6 @@ return {
         "typst",
         "zsh",
     },
-    root_markers = { ".git" },
     settings = {
         ["harper-ls"] = {
             userDictPath = vim.fn.expand("~/.config/harper-ls/dictionary.txt"),

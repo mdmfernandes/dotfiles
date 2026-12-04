@@ -1,5 +1,4 @@
 # LSP servers
 
-Configurations of LSP servers
-
-Most configs are adapted from [nvim-lspconfig](https://github.com/neovim/nvim-lspconfig)
+Overrides for the base configs from [nvim-lspconfig](https://github.com/neovim/nvim-lspconfig). Each file is merged
+over lspconfig's `lsp/<name>.lua`, so it only holds what differs. Lists (e.g. `filetypes`, `cmd`) replace the base list.

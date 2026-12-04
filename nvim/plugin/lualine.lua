@@ -1,6 +1,6 @@
 -- Lualine: https://github.com/nvim-lualine/lualine.nvim
 vim.pack.add({
-    { src = "https://github.com/nvim-lualine/lualine.nvim",  name = "lualine" },
+    { src = "https://github.com/nvim-lualine/lualine.nvim", name = "lualine" },
     { src = "https://github.com/nvim-tree/nvim-web-devicons" },
 })
 

@@ -9,6 +9,7 @@ require("conform").setup({
         css = { "prettierd", "prettier" },
         html = { "prettierd", "prettier" },
         javascript = { "prettierd", "prettier" },
+        lua = { "stylua" },
         -- json = { "prettierd", "prettier" }, -- jsonls (LSP) uses its own formatter
         markdown = { "prettierd", "prettier" },
         -- sh = { "shfmt" }, -- bashls (LSP) uses shfmt for formatting
