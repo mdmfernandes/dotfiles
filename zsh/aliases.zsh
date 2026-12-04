@@ -99,9 +99,6 @@ alias chown='chown --preserve-root'
 alias chmod='chmod --preserve-root'
 alias chgrp='chgrp --preserve-root'
 
-# fzf
-alias -g Z='| fzf'
-
 # Disks
 alias df='df -h'
 alias dud='du -d 1 -h'        # Size of files at depth 1 in current location
@@ -209,5 +206,5 @@ alias decompress='tar -xzf'
 
 # Other commands
 alias :q='exit'
-alias copy='xclip -in -selection clipboard'
+alias copy="${clipboard_copy}"   # set in zshrc: Wayland, X11 or OSC 52
 alias zshrc="${=EDITOR} $ZDOTDIR/.zshrc"
