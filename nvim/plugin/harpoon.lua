@@ -1,7 +1,8 @@
 -- harpoon: https://github.com/ThePrimeagen/harpoon
 vim.pack.add({
     { src = "https://github.com/theprimeagen/harpoon", version = "harpoon2", name = "harpoon" },
-    { src = "https://github.com/nvim-lua/plenary.nvim" } })
+    { src = "https://github.com/nvim-lua/plenary.nvim" },
+})
 
 local harpoon = require("harpoon")
 

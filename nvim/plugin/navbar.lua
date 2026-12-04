@@ -1,6 +1,6 @@
 -- nvim-navic: https://github.com/SmiteshP/nvim-navic
 vim.pack.add({
-    { src = "https://github.com/SmiteshP/nvim-navic", name = "nvim-navic" }
+    { src = "https://github.com/SmiteshP/nvim-navic", name = "nvim-navic" },
 })
 
 require("nvim-navic").setup({

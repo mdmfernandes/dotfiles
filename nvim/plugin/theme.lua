@@ -3,7 +3,7 @@
 -- colorscheme plugin with vim.pack, and reload it whenever the theme changes (`omarchy theme set`).
 -- Elsewhere, fall back to Catppuccin: https://github.com/catppuccin/nvim
 vim.pack.add({
-    { src = "https://github.com/catppuccin/nvim",             name = "catppuccin" },
+    { src = "https://github.com/catppuccin/nvim", name = "catppuccin" },
     { src = "https://github.com/nvim-tree/nvim-web-devicons" },
 })
 
@@ -31,12 +31,40 @@ local EXTRA_OPTS = {
 }
 
 local TRANSPARENT_GROUPS = {
-    "Normal", "NormalFloat", "NormalNC", "FloatBorder", "Pmenu", "Terminal", "EndOfBuffer", "FoldColumn", "Folded",
-    "SignColumn", "LineNr", "CursorLineNr", "StatusLine", "StatusLineNC", "TelescopeBorder", "TelescopeNormal",
-    "TelescopePromptBorder", "TelescopePromptTitle", "NotifyBackground", "NotifyINFOBody", "NotifyERRORBody",
-    "NotifyWARNBody", "NotifyTRACEBody", "NotifyDEBUGBody", "NotifyINFOTitle", "NotifyERRORTitle", "NotifyWARNTitle",
-    "NotifyTRACETitle", "NotifyDEBUGTitle", "NotifyINFOBorder", "NotifyERRORBorder", "NotifyWARNBorder",
-    "NotifyTRACEBorder", "NotifyDEBUGBorder",
+    "Normal",
+    "NormalFloat",
+    "NormalNC",
+    "FloatBorder",
+    "Pmenu",
+    "Terminal",
+    "EndOfBuffer",
+    "FoldColumn",
+    "Folded",
+    "SignColumn",
+    "LineNr",
+    "CursorLineNr",
+    "StatusLine",
+    "StatusLineNC",
+    "TelescopeBorder",
+    "TelescopeNormal",
+    "TelescopePromptBorder",
+    "TelescopePromptTitle",
+    "NotifyBackground",
+    "NotifyINFOBody",
+    "NotifyERRORBody",
+    "NotifyWARNBody",
+    "NotifyTRACEBody",
+    "NotifyDEBUGBody",
+    "NotifyINFOTitle",
+    "NotifyERRORTitle",
+    "NotifyWARNTitle",
+    "NotifyTRACETitle",
+    "NotifyDEBUGTitle",
+    "NotifyINFOBorder",
+    "NotifyERRORBorder",
+    "NotifyWARNBorder",
+    "NotifyTRACEBorder",
+    "NotifyDEBUGBorder",
 }
 
 local loaded_modules = {} -- Lua modules of the active theme plugin, unloaded before a reload
@@ -183,14 +211,18 @@ if omarchy_theme then
             if err or filename ~= "theme.generation" then
                 return
             end
-            debounce:start(200, 0, vim.schedule_wrap(function()
-                local theme = read_omarchy_theme()
-                if theme then
-                    reset()
-                    apply(theme)
-                    vim.cmd("redraw!")
-                end
-            end))
+            debounce:start(
+                200,
+                0,
+                vim.schedule_wrap(function()
+                    local theme = read_omarchy_theme()
+                    if theme then
+                        reset()
+                        apply(theme)
+                        vim.cmd("redraw!")
+                    end
+                end)
+            )
         end)
 
         vim.api.nvim_create_autocmd("VimLeavePre", {

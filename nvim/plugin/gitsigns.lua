@@ -27,10 +27,7 @@ require("gitsigns").setup({
         buf_map("n", "<Leader>gp", gs.preview_hunk, { desc = "Git preview hunk" })
         buf_map("n", "<Leader>gA", gs.stage_buffer, { desc = "Git stage buffer" })
         buf_map("n", "<Leader>gR", gs.reset_buffer, { desc = "Git reset buffer" })
-        --buf_map("n", "<Leader>gd", gs.diffthis)
-        buf_map("n", "<Leader>gD", function()
-            gs.diffthis("~")
-        end, { desc = "Git diff previous commit" })
+        buf_map("n", "<Leader>gd", gs.diffthis, { desc = "Git diff file against index" })
         buf_map("n", "<Leader>gb", function()
             gs.blame_line({ full = true })
         end, { desc = "Git blame current line" })
@@ -39,6 +36,8 @@ require("gitsigns").setup({
         -- Text objects
         buf_map({ "o", "x" }, "ig", gs.select_hunk, { desc = "Git select current hunk" })
     end,
+    -- Highlight changed words within changed lines (buffer, previews, unified diff)
+    word_diff = true,
     -- Git signs
     signs = {
         add = { text = "+" },
@@ -49,3 +48,6 @@ require("gitsigns").setup({
         untracked = { text = "┆" },
     },
 })
+
+-- Repo-wide diff panel (global: works without a git buffer open)
+vim.keymap.set("n", "<Leader>gD", "<Cmd>Gitsigns diff<CR>", { desc = "Git diff all changes" })

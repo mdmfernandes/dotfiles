@@ -2,13 +2,6 @@
 
 ---@type vim.lsp.Config
 return {
-    cmd = { "vscode-json-language-server", "--stdio" },
-    filetypes = { "json", "jsonc" },
-    root_markers = { ".git" },
-    -- Enable built-in formatter
-    init_options = {
-        provideFormatter = true,
-    },
     settings = {
         json = {
             validate = { enable = true },
@@ -20,15 +13,6 @@ return {
                 {
                     fileMatch = { ".prettierrc", ".prettierrc.json", "prettier.config.json" },
                     url = "https://www.schemastore.org/prettierrc.json",
-                },
-            },
-        },
-    },
-    capabilities = {
-        textDocument = {
-            completion = {
-                completionItem = {
-                    snippetSupport = true,
                 },
             },
         },

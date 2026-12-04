@@ -18,7 +18,7 @@ vim.api.nvim_create_autocmd("PackChanged", {
 })
 
 vim.pack.add({
-    { src = "https://github.com/nvim-treesitter/nvim-treesitter",            name = "treesitter" },
+    { src = "https://github.com/nvim-treesitter/nvim-treesitter", name = "treesitter" },
     { src = "https://github.com/nvim-treesitter/nvim-treesitter-textobjects" },
 })
 
@@ -90,7 +90,6 @@ vim.api.nvim_create_autocmd("FileType", {
     end,
 })
 
-
 -- Treesitter SELinux parser
 vim.api.nvim_create_autocmd("User", {
     pattern = "TSUpdate",
@@ -101,15 +100,14 @@ vim.api.nvim_create_autocmd("User", {
                 files = { "src/parser.c" },
                 branch = "main",
                 -- revision = "HEAD",
-                generate_requires_npm = false,          -- if stand-alone parser without npm dependencies
+                generate_requires_npm = false, -- if stand-alone parser without npm dependencies
                 requires_generate_from_grammar = false, -- if folder contains pre-generated src/parser.c
-                queries = "queries",                    -- also install queries from given directory
+                queries = "queries", -- also install queries from given directory
             },
-            tier = 3,                                   -- unmaintained
+            tier = 3, -- unmaintained
         }
-    end
+    end,
 })
-
 
 -- treesitter-textobjects
 require("nvim-treesitter-textobjects").setup({
