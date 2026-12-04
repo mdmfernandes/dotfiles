@@ -115,8 +115,13 @@ function gwr() {
         return 1
     fi
 
-    read -q "?Remove worktree ${wt:t}${branch:+ and delete branch ${branch}}? [y/N] " || { echo; return 1; }
-    echo
+    local prompt="Remove worktree ${wt:t}${branch:+ and delete branch ${branch}}?"
+    if exists gum; then
+        gum confirm "$prompt" || return 1
+    else
+        read -q "?${prompt} [y/N] " || { echo; return 1; }
+        echo
+    fi
     [[ $PWD == ${wt}(|/*) ]] && builtin cd "$root"
     git -C "$root" worktree remove --force "$wt" || return
     [[ -n $branch ]] && git -C "$root" branch -D "$branch"

@@ -5,7 +5,7 @@
 # Available at https://github.com/mdmfernandes/dotfiles
 # Prompt:
 #   - Starship (https://starship.rs), configured in starship/starship.toml
-# Plugins (cloned into ~/.local/share/zsh/plugins):
+# Plugins (system packages in /usr/share/zsh/plugins, or cloned into ~/.local/share/zsh/plugins):
 #   - zsh-autosuggestions (https://github.com/zsh-users/zsh-autosuggestions)
 #   - zsh-completions (https://github.com/zsh-users/zsh-completions)
 #   - zsh-history-substring-search (https://github.com/zsh-users/zsh-history-substring-search)
@@ -19,6 +19,9 @@ exists() {
     command -v "$1" >/dev/null 2>&1
 }
 
+# User-installed apps (e.g. starship, fzf, and the bat/fd links below); first, so the links below are found
+path=("$HOME/.local/bin" $path)
+
 # Debian/Ubuntu ship bat and fd as batcat and fdfind: link them under their usual names
 for cmd in bat:batcat fd:fdfind; do
     if ! exists "${cmd%%:*}" && exists "${cmd#*:}"; then
@@ -27,12 +30,17 @@ for cmd in bat:batcat fd:fdfind; do
 done
 unset cmd
 
-# User-installed apps (e.g. starship, fzf, and the bat/fd links above)
-if [[ -d "$HOME/.local/bin" ]]; then
-    path=("$HOME/.local/bin" $path)
-fi
-
 ZSH_PLUGINS="${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins"
+
+# Find a plugin file in the system packages (e.g. Arch), then in the clones: sets REPLY, fails if there is none.
+# Usage: zsh_plugin <plugin>/<file>
+zsh_plugin() {
+    local dir
+    for dir in /usr/share/zsh/plugins "${ZSH_PLUGINS}"; do
+        [[ -r "${dir}/$1" ]] && REPLY="${dir}/$1" && return 0
+    done
+    return 1
+}
 ZSH_STATE="${XDG_STATE_HOME:-$HOME/.local/state}/zsh"
 ZSH_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
 mkdir -p "$ZSH_STATE" "$ZSH_CACHE"
@@ -88,6 +96,7 @@ zstyle ':completion:*' select-prompt %SScrolling active: current selection at %p
 zstyle ':completion:*' special-dirs true                        # complete . and .. special directories
 zstyle ':completion:*:-command-:*' tag-order '!parameters'      # don't show parameters (e.g. environment variables)
 zstyle ':completion:*:functions' ignored-patterns '_*'          # don't complete functions
+zstyle ':completion:*:-command-:*:commands' ignored-patterns 'omarchy-*' # use the `omarchy` dispatcher instead
 zstyle ':completion:*:kill:*' command 'ps -u $USER -o pid,%cpu,tty,cputime,cmd' # format of `kill` completions
 
 # Speed up completions
@@ -113,8 +122,8 @@ eval "$(dircolors -b)"
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 zstyle ':completion:*:*:kill:*:processes' list-colors '=(#b) #([0-9]#)*=0=01;31'
 
-# Load completion
-fpath=("${ZDOTDIR}/completions" "${ZSH_PLUGINS}/zsh-completions/src" $fpath)
+# Load completion (own ones, e.g. _omarchy; a system zsh-completions is already in $fpath, a cloned one is added)
+fpath=("${ZDOTDIR}/completions" "${ZSH_PLUGINS}/zsh-completions/src"(N-/) $fpath)
 # `compinit -C` trusts the dump and never sees added completions, so the full compinit (compaudit, ~10ms more) runs
 # when the dump is over a day old or an $fpath directory changed since; `touch` restarts the clock, as compinit only
 # rewrites the dump when the completion files change
@@ -138,10 +147,10 @@ export VISUAL='nvim'
 export SUDO_EDITOR="$EDITOR"
 
 # zsh-vi-mode: initialise right away, so the keybindings below (and fzf's) aren't overridden by it
-if [[ -r "${ZSH_PLUGINS}/zsh-vi-mode/zsh-vi-mode.plugin.zsh" ]]; then
+if zsh_plugin zsh-vi-mode/zsh-vi-mode.plugin.zsh; then
     ZVM_INIT_MODE=sourcing
     ZVM_LAZY_KEYBINDINGS=false
-    source "${ZSH_PLUGINS}/zsh-vi-mode/zsh-vi-mode.plugin.zsh"
+    source "${REPLY}"
 else
     bindkey -v
 fi
@@ -214,20 +223,33 @@ if exists bat; then
     export MANPAGER="sh -c 'col -bx | bat -l man -p'"
 fi
 
+# Open URLs from terminal programs (e.g. gh) detached from the terminal, where Omarchy provides it
+if [[ -z "${BROWSER}" ]] && exists omarchy-launch-browser; then
+    export BROWSER=omarchy-launch-browser
+fi
+
+# Clipboard command (used by `copy` and fzf): Wayland, X11, or else OSC 52 through the terminal (e.g. over SSH)
+if [[ -n "${WAYLAND_DISPLAY}" ]] && exists wl-copy; then
+    clipboard_copy='wl-copy'
+elif [[ -n "${DISPLAY}" ]] && exists xclip; then
+    clipboard_copy='xclip -in -selection clipboard'
+else
+    clipboard_copy='base64 -w0 | xargs printf "\033]52;c;%s\a" >/dev/tty'
+fi
+
 # FZF (ANSI colours only, so it follows the terminal theme)
 if exists fzf; then
     export FZF_COMPLETION_TRIGGER="'"
+
+    # Applies to every fzf, including other programs' scripts:
+    # keep it to general behaviour, and put file-specific options in fzf_file_opts below
     export FZF_DEFAULT_OPTS="
-    --no-mouse --height=50% -1 --reverse --multi --inline-info
-    --preview '([[ -d {} ]] && eza --tree --level=2 --color=always {}) || bat --style=numbers --color=always {}'
-    --preview-window='right:hidden:wrap'
-    --bind='ctrl-v:execute(bat --paging=always --style=numbers {})'
-    --bind='ctrl-e:execute(nvim {})'
-    --bind='ctrl-p:toggle-preview'
+    --no-mouse --reverse --multi --info=inline
+    --bind='alt-p:toggle-preview'
     --bind='ctrl-d:half-page-down'
     --bind='ctrl-u:half-page-up'
     --bind='ctrl-a:select-all'
-    --bind='ctrl-y:execute-silent(echo -n {+} | xclip -in -selection clipboard)'"
+    --bind='ctrl-y:execute-silent(echo -n {+} | ${clipboard_copy})'"
 
     # Without fd, fzf uses its own file walker
     if exists fd; then
@@ -239,20 +261,29 @@ if exists fzf; then
 
         # Use fd to list path and directory candidates for completion ($1 is the base path to start traversal)
         _fzf_compgen_path() {
-            fd --hidden --follow --exclude ".git" . "$1"
+            fd --hidden --follow --exclude ".git" --exclude "node_modules" . "$1"
         }
         _fzf_compgen_dir() {
-            fd --type d --hidden --follow --exclude ".git" . "$1"
+            fd --type d --hidden --follow --exclude ".git" --exclude "node_modules" . "$1"
         }
     fi
 
-    # Key bindings and autocompletion (fzf cloned into ~/.local/share/fzf)
-    fzf_shell="${XDG_DATA_HOME:-$HOME/.local/share}/fzf/shell"
-    if [[ -r "${fzf_shell}/key-bindings.zsh" ]]; then
-        source "${fzf_shell}/key-bindings.zsh"
-        source "${fzf_shell}/completion.zsh"
-    fi
-    unset fzf_shell
+    # Options for the shell's own file/dir pickers (Ctrl-T, Alt-C, ' completion)
+    fzf_file_opts="--height=50% -1
+    --preview '([[ -d {} ]] && eza --tree --level=2 --color=always {}) || bat --style=numbers --color=always {}'
+    --preview-window='right:hidden:wrap'
+    --bind='ctrl-v:execute(bat --paging=always --style=numbers {})'
+    --bind='ctrl-e:execute(nvim {})'"
+    export FZF_CTRL_T_OPTS=${fzf_file_opts}
+    export FZF_ALT_C_OPTS=${fzf_file_opts}
+    export FZF_COMPLETION_OPTS=${fzf_file_opts}
+    unset fzf_file_opts
+
+    # Ctrl-R: hidden preview (alt-p) showing the full text of long or multi-line commands
+    export FZF_CTRL_R_OPTS="--preview 'echo {2..}' --preview-window='down:6:hidden:wrap'"
+
+    # Key bindings and autocompletion (fzf >= 0.48)
+    source <(fzf --zsh)
 fi
 
 # SSH using GPG keys
@@ -288,14 +319,14 @@ fi
 # Loaded last: syntax highlighting must come after all widgets are defined, and history-substring-search after it.
 
 # Auto Suggestions
-if [[ -r "${ZSH_PLUGINS}/zsh-autosuggestions/zsh-autosuggestions.zsh" ]]; then
-    source "${ZSH_PLUGINS}/zsh-autosuggestions/zsh-autosuggestions.zsh"
+if zsh_plugin zsh-autosuggestions/zsh-autosuggestions.zsh; then
+    source "${REPLY}"
     ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=20
 fi
 
 # Syntax Highlighting
-if [[ -r "${ZSH_PLUGINS}/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]]; then
-    source "${ZSH_PLUGINS}/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
+if zsh_plugin zsh-syntax-highlighting/zsh-syntax-highlighting.zsh; then
+    source "${REPLY}"
     ZSH_HIGHLIGHT_HIGHLIGHTERS=(main brackets pattern)
 
     # Highlight styles (only the ones that differ from the defaults)
@@ -321,13 +352,13 @@ if [[ -r "${ZSH_PLUGINS}/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]]
 fi
 
 # History Search
-if [[ -r "${ZSH_PLUGINS}/zsh-history-substring-search/zsh-history-substring-search.zsh" ]]; then
-    source "${ZSH_PLUGINS}/zsh-history-substring-search/zsh-history-substring-search.zsh"
+if zsh_plugin zsh-history-substring-search/zsh-history-substring-search.zsh; then
+    source "${REPLY}"
     # Up and Down arrow keys (both escape sequences, as the terminfo ones don't work in some terminals)
     bindkey '^[[A' history-substring-search-up
     bindkey '^[[B' history-substring-search-down
-    bindkey "$terminfo[kcuu1]" history-substring-search-up
-    bindkey "$terminfo[kcud1]" history-substring-search-down
+    [[ -n "$terminfo[kcuu1]" ]] && bindkey "$terminfo[kcuu1]" history-substring-search-up   # empty without terminfo
+    [[ -n "$terminfo[kcud1]" ]] && bindkey "$terminfo[kcud1]" history-substring-search-down
     # Vi mode
     bindkey -M vicmd 'k' history-substring-search-up
     bindkey -M vicmd 'j' history-substring-search-down

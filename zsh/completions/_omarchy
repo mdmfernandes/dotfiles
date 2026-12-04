@@ -1,0 +1,103 @@
+#compdef omarchy
+# shellcheck shell=bash
+###############################################################################
+# Completion for the `omarchy` dispatcher, autoloaded from $fpath by compinit.
+# Based on https://github.com/omacom/omarchy-zsh (shell/completions/_omarchy), plus argument completion.
+#   - Subcommands: the next part of the omarchy-* binaries that start with the typed words, described by their
+#     `# omarchy:summary=` line
+#   - Arguments: once the typed words name a command, the alternatives in its `# omarchy:args=a <b|c> | d` line
+###############################################################################
+
+# Set REPLY to the `# omarchy:summary=` line of a binary
+_omarchy_summary() {
+    local line
+    REPLY=""
+    [[ -r $1 ]] || return 1
+    while IFS= read -r line; do
+        if [[ $line == '# omarchy:summary='* ]]; then
+            REPLY="${line#'# omarchy:summary='}"
+            return 0
+        fi
+    done < "$1"
+    return 1
+}
+
+# Complete the arguments of the longest typed prefix that is a command
+_omarchy_args() {
+    local bin_dir="$1" prefix spec alt token
+    local -a typed=("${@:2}") tokens candidates
+    local -i n argi
+
+    for (( n = $#typed; n > 0; n-- )); do
+        prefix="omarchy${(j::)${(@)typed[1,n]/#/-}}"
+        [[ -x $bin_dir/$prefix ]] && break
+    done
+    (( n > 0 )) || return 1
+
+    argi=$(( $#typed - n + 1 ))
+    spec=$(grep -m 1 '^# omarchy:args=' "$bin_dir/$prefix")
+    for alt in "${(@s: | :)${spec#*omarchy:args=}}"; do
+        tokens=(${=alt})
+        token="${tokens[argi]}"
+        if [[ $token == [\<\[]*[\>\]] ]]; then
+            token="${${token#?}%?}"
+            [[ $token == *\|* ]] && candidates+=("${(@s:|:)token}")
+        elif [[ -n $token && $token != *...* ]]; then
+            candidates+=("$token")
+        fi
+    done
+    (( $#candidates )) || return 1
+    compadd -- "${(@u)candidates}"
+}
+
+_omarchy() {
+    local omarchy_path bin_dir prefix=omarchy file rest next exact
+    omarchy_path=$(command -v omarchy) || return 1
+    bin_dir="${omarchy_path:A:h}"
+
+    local -a typed=(${words[2,CURRENT-1]:#-*}) candidates described
+    local -A descriptions descendants exact_summary
+    for next in $typed; do
+        prefix+="-$next"
+    done
+
+    # Subcommands
+    for file in "$bin_dir/$prefix"-*(N*); do
+        rest="${file:t}"
+        rest="${rest#$prefix-}"
+        next="${rest%%-*}"
+        [[ -z $next ]] && continue
+        (( descendants[$next]++ ))
+        (( ${+descriptions[$next]} )) && continue
+
+        candidates+=("$next")
+        exact="$bin_dir/$prefix-$next"
+        if [[ -x $exact ]] && _omarchy_summary "$exact"; then
+            exact_summary[$next]=1
+        else
+            _omarchy_summary "$file"
+        fi
+        descriptions[$next]="$REPLY"
+    done
+    if (( CURRENT == 2 )); then
+        candidates+=(commands)
+        descriptions[commands]="List documented Omarchy commands"
+        exact_summary[commands]=1
+    fi
+
+    if (( $#candidates )); then
+        for next in $candidates; do
+            # A group without its own command is described by the group name, not by one of its commands
+            if (( descendants[$next] > 1 )) && (( ! ${+exact_summary[$next]} )); then
+                descriptions[$next]="Omarchy $next commands"
+            fi
+            described+=("$next:${descriptions[$next]//:/ -}")
+        done
+        _describe -t omarchy-commands 'omarchy command' described
+        return
+    fi
+
+    _omarchy_args "$bin_dir" $typed || _files
+}
+
+_omarchy "$@"
