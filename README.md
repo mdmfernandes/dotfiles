@@ -31,6 +31,8 @@ ln -s "$PWD/starship/starship.toml" ~/.config/starship.toml
 ln -s "$PWD/hypr/bindings.lua" ~/.config/hypr/bindings.lua
 # Mac only (Apple keyboard and trackpad)
 ln -s "$PWD/hypr/input.mac.lua" ~/.config/hypr/input.lua
+# ThinkPad only (ThinkPad X1 Extreme touchpad)
+ln -s "$PWD/hypr/input.lua" ~/.config/hypr/input.lua
 # Claude Code: also set "statusLine": {"type": "command", "command": "~/.claude/statusline.sh"} in ~/.claude/settings.json
 ln -s "$PWD/claude/statusline.sh" ~/.claude/statusline.sh
 mkdir -p ~/.config/tmux && ln -s "$PWD/tmux/tmux.conf" ~/.config/tmux/tmux.conf

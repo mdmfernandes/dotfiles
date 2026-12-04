@@ -169,8 +169,9 @@ function example() {
 
 ### Hyprland
 
-- `hypr/bindings.lua` and `hypr/input.mac.lua` are tracked (symlinked into `~/.config/hypr/`); `input.mac.lua` is
-  Mac-specific (Apple keyboard, MacBook trackpad) and is linked as `input.lua`
+- `hypr/bindings.lua` and the per-machine input files are tracked (symlinked into `~/.config/hypr/`); each machine
+  links one of them as `input.lua`: `input.mac.lua` (Apple keyboard, MacBook trackpad) or `input.lua`
+  (ThinkPad X1 Extreme touchpad)
 - Other machine-specific files (`monitors.lua`) stay in `~/.config/hypr/` and are not in the repo
 
 ## Adding New Configurations
