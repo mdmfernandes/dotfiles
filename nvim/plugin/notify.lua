@@ -5,6 +5,8 @@ vim.pack.add({
 
 require("notify").setup({
     -- render = "minimal",
+    -- Colour the fade animation blends towards, as theme.lua makes NotifyBackground transparent
+    background_colour = "#000000",
     minimum_width = 30,
     timeout = 2000,
 })
