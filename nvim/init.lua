@@ -1,12 +1,14 @@
 --   ____    ____  ________
 --  |_   \  /   _||_   __  |
 --    |   \/   |    | |_ \_|    Miguel Fernandes
---    | |\  /| |    |  _|       https://github.com/mdmfernandes
+--    | |\  /| |    |  _|       https://github.com/mdmfernandes/dotfiles
 --   _| |_\/_| |_  _| |_
 --  |_____||_____||_____|
 
 -- Load core configurations
-require("vim._core.ui2").enable() -- Experimental UI
+-- Experimental UI. Messages go to the msg window: with cmdheight=0, the default (cmdline) target expands repeated
+-- messages into the pager and moves the cursor there.
+require("vim._core.ui2").enable({ msg = { targets = "msg" } })
 require("core.options")
 require("core.mappings")
 require("core.commands")
