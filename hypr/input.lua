@@ -6,9 +6,9 @@
 -- See https://wiki.hypr.land/Configuring/Basics/Variables/#input
 hl.config({
     input = {
-        -- Use multiple keyboard layouts and switch between them with Left Alt + Right Alt.
+        -- Use multiple keyboard layouts and switch between them with Left Alt + Right Alt (Right Alt stays AltGr).
         kb_layout = "pt,us",
-        kb_options = "compose:caps,grp:alts_toggle",
+        kb_options = "compose:caps,grp:alt_altgr_toggle",
 
         -- Change speed of keyboard repeat.
         repeat_rate = 40,
