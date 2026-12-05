@@ -19,17 +19,11 @@ exists() {
     command -v "$1" >/dev/null 2>&1
 }
 
-# User-installed apps (e.g. starship, fzf, and the bat/fd links below); first, so the links below are found
+# User-installed apps (e.g. starship, fzf, and the bat/fd links from the README)
 typeset -U path  # no duplicates; set before mise activates, which saves PATH and redoes its work if it changes
 path=("$HOME/.local/bin" $path)
-
-# Debian/Ubuntu ship bat and fd as batcat and fdfind: link them under their usual names
-for cmd in bat:batcat fd:fdfind; do
-    if ! exists "${cmd%%:*}" && exists "${cmd#*:}"; then
-        mkdir -p "$HOME/.local/bin" && ln -s "$(command -v "${cmd#*:}")" "$HOME/.local/bin/${cmd%%:*}"
-    fi
-done
-unset cmd
+# Rust tools from `cargo install` (e.g. starship), on the PATH before the tools below are looked for
+[[ -d "$HOME/.cargo/bin" ]] && path+=("$HOME/.cargo/bin")
 
 ZSH_PLUGINS="${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins"
 

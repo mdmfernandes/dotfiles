@@ -64,7 +64,13 @@ git clone --depth 1 https://github.com/junegunn/fzf ~/.local/share/fzf && ~/.loc
 ln -s ~/.local/share/fzf/bin/fzf ~/.local/bin/fzf
 ```
 
-On Debian/Ubuntu, zsh links `batcat` and `fdfind` into `~/.local/bin` as `bat` and `fd`.
+Debian/Ubuntu ship bat and fd as `batcat` and `fdfind`: link them under their usual names:
+
+```bash
+mkdir -p ~/.local/bin
+ln -s "$(command -v batcat)" ~/.local/bin/bat
+ln -s "$(command -v fdfind)" ~/.local/bin/fd
+```
 
 ## Fonts
 
