@@ -1,13 +1,12 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
-add_newline = true
 command_timeout = 200
-format = "$directory$git_branch$git_status$all"
-right_format = "$cmd_duration($username$hostname )${custom.disk}"
+format = "$directory$git_branch$git_status$line_break$jobs$status$character"
+right_format = "$cmd_duration$all($username$hostname )${custom.disk}"
 
 # user@host on the right (shown only over SSH or as root)
 [username]
-format = "[$user]($style)"
+format = "[](bright-black) [$user]($style)"
 style_user = "yellow dimmed"
 style_root = "red dimmed"
 
@@ -21,7 +20,8 @@ success_symbol = "[➜](bold green)"
 vimcmd_symbol = "[](bold green)"
 
 [directory]
-truncate_to_repo = false
+truncation_length = 6
+truncate_to_repo = true
 
 [git_branch]
 symbol = " "
@@ -43,6 +43,9 @@ behind     = "[󰁅${count} ](cyan)"
 diverged   = "[󰓡 󰁝${ahead_count}󰁅${behind_count} ](bold yellow)"
 up_to_date = "[ ](green)"
 
+[package]
+format = "[$symbol$version]($style) "
+
 # disk usage of the current directory's filesystem, coloured by how full it is
 # override per machine with STARSHIP_DISK_CMD (prints a percentage, e.g. "42%")
 [custom.disk]
@@ -54,7 +57,7 @@ when = true
 shell = ["sh"]
 format = "$output"
 
-# slow modules: battery is never used, pulumi walks parent dirs, JVM ones start a JVM
+# disable slow modules: battery is never used, pulumi walks parent dirs, JVM ones start a JVM
 [battery]
 disabled = true
 
