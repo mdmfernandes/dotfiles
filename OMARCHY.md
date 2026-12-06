@@ -15,6 +15,13 @@ yay -S zsh-vi-mode
 
 # Hyprland keybindings (they use the `o` helpers from Omarchy's Hyprland config, so they need Omarchy)
 ln -s "$PWD/hypr/bindings.lua" ~/.config/hypr/bindings.lua
+
+# Zen profile for the scratchpad browser on SUPER+ALT+B
+zen-browser --CreateProfile scratch
+
+# Bar widget that shows while the scratchpad is open
+ln -s "$PWD/omarchy/plugins/mdmfernandes.scratchpad" ~/.config/omarchy/plugins/mdmfernandes.scratchpad
+omarchy plugin enable mdmfernandes.scratchpad --section left
 ```
 
 ## What differs
@@ -30,6 +37,8 @@ ln -s "$PWD/hypr/bindings.lua" ~/.config/hypr/bindings.lua
 - **Hyprland** loads `~/.config/hypr/bindings.lua` and `~/.config/hypr/input.lua` on top of Omarchy's defaults
   (`/usr/share/omarchy/default/hypr/`). Other machine-specific files (`monitors.lua`) stay in `~/.config/hypr/` and
   are not in the repo.
+- **Bar** shows a layers icon after the workspaces while the scratchpad (`special:scratchpad`) is open on that
+  monitor; clicking it hides the scratchpad. The plugin is in `omarchy/plugins/mdmfernandes.scratchpad/`.
 
 ## Neovim plugin lock
 
