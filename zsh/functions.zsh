@@ -134,9 +134,9 @@ function gwr() {
 
 #### Tmux layouts #############################################################
 # Create a Tmux Dev Layout with editor, ai, and terminal
-# Usage: tdl <c|cx|codex|other_ai> [<second_ai>]
+# Usage: tdl <oc|cx|codex|other_ai> [<second_ai>]
 function tdl() {
-    [[ -z $1 ]] && { echo "Usage: tdl <c|cx|codex|other_ai> [<second_ai>]"; return 1; }
+    [[ -z $1 ]] && { echo "Usage: tdl <oc|cx|codex|other_ai> [<second_ai>]"; return 1; }
     [[ -z $TMUX ]] && { echo "You must start tmux to use tdl."; return 1; }
 
     local current_dir="$PWD" editor_pane="$TMUX_PANE" ai_pane ai2_pane
@@ -187,9 +187,9 @@ function tds() {
 }
 
 # Create multiple tdl windows with one per subdirectory in the current directory
-# Usage: tdlm <c|cx|codex|other_ai> [<second_ai>]
+# Usage: tdlm <oc|cx|codex|other_ai> [<second_ai>]
 function tdlm() {
-    [[ -z $1 ]] && { echo "Usage: tdlm <c|cx|codex|other_ai> [<second_ai>]"; return 1; }
+    [[ -z $1 ]] && { echo "Usage: tdlm <oc|cx|codex|other_ai> [<second_ai>]"; return 1; }
     [[ -z $TMUX ]] && { echo "You must start tmux to use tdlm."; return 1; }
 
     local ai="$1" ai2="$2" base_dir="$PWD" first=true dir pane_id
@@ -283,4 +283,31 @@ function _ssh_interactive() {
 
     resolved=$(command ssh -G "${args[@]}" 2>/dev/null) || return 1
     ! grep -i '^remotecommand ' <<< "$resolved" | grep -qvi '^remotecommand none$'
+}
+
+
+#### Neovim theme #############################################################
+# Copy this machine's Omarchy Neovim theme to SSH hosts, so their Neovim (nvim/plugin/theme.lua) follows it too.
+# Writes the same files Omarchy does, and theme.generation makes a running Neovim on the host reload the theme.
+# Skips hosts that run Omarchy themselves, so their own theme is not overwritten.
+# Usage: nvim-theme-push <host> [<host>...]
+function nvim-theme-push() {
+    local spec="$HOME/.local/state/omarchy/current/theme/neovim.lua" host rc=0
+
+    [[ -z $1 ]] && { echo "Usage: nvim-theme-push <host> [<host>...]"; return 1; }
+    [[ -r $spec ]] || { echo -e "\e[31mNo Omarchy Neovim theme at $spec\e[0m"; return 1; }
+
+    for host in "$@"; do
+        # shellcheck disable=SC2016 # Expanded by the remote shell
+        if command ssh "$host" '
+            command -v omarchy >/dev/null && exit 3
+            d=~/.local/state/omarchy/current
+            mkdir -p "$d/theme" && cat > "$d/theme/neovim.lua" && date +%s > "$d/theme.generation"
+        ' < "$spec"; then
+            echo "$host: theme pushed"
+        else
+            (( $? == 3 )) && echo "$host: runs Omarchy, skipped" || { echo -e "\e[31m$host: push failed\e[0m"; rc=1; }
+        fi
+    done
+    return $rc
 }
