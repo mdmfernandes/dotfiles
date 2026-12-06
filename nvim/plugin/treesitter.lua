@@ -72,7 +72,6 @@ local parsers = {
     "systemverilog",
     "toml",
     "udev",
-    "verilog",
     "vim",
     "vimdoc",
     "xml",
