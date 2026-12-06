@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "mdmfernandes.scratchpad",
+  "name": "Scratchpad",
+  "version": "1.0.0",
+  "author": "Miguel Fernandes",
+  "description": "Shows an icon in the bar while the scratchpad is open",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Scratchpad",
+    "description": "Shows an icon while the scratchpad is open on this monitor. Click to hide it",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "left"
+  }
+}

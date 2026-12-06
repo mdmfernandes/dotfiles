@@ -150,6 +150,7 @@ function example() {
 ├── gdb/                # GDB configurations
 ├── yazi/               # Yazi configurations
 ├── hypr/               # Hyprland input settings and Omarchy keybindings
+├── omarchy/            # Omarchy shell plugins (bar widgets)
 ├── starship/           # Starship prompt configuration
 ├── claude/             # Claude Code status line
 └── lang/               # Language-specific linter/formatter configs

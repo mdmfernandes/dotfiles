@@ -143,6 +143,9 @@ set -g @bar-sysstat on   # CPU and memory
 set -g @bar-network on   # network bandwidth
 ```
 
+To change the accent colour (blue by default) or the last active window's colour (`colour248`), set `@accent-color` or
+`@last-color` in `tmux.conf.local`, e.g. `set -g @accent-color yellow`.
+
 ## License
 
 Personal dotfiles - use/modify as needed.

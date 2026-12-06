@@ -134,9 +134,9 @@ function gwr() {
 
 #### Tmux layouts #############################################################
 # Create a Tmux Dev Layout with editor, ai, and terminal
-# Usage: tdl <c|cx|codex|other_ai> [<second_ai>]
+# Usage: tdl <oc|cx|codex|other_ai> [<second_ai>]
 function tdl() {
-    [[ -z $1 ]] && { echo "Usage: tdl <c|cx|codex|other_ai> [<second_ai>]"; return 1; }
+    [[ -z $1 ]] && { echo "Usage: tdl <oc|cx|codex|other_ai> [<second_ai>]"; return 1; }
     [[ -z $TMUX ]] && { echo "You must start tmux to use tdl."; return 1; }
 
     local current_dir="$PWD" editor_pane="$TMUX_PANE" ai_pane ai2_pane
@@ -148,8 +148,8 @@ function tdl() {
     # Split window vertically - top 85%, bottom 15%
     tmux split-window -v -p 15 -t "$editor_pane" -c "$current_dir"
 
-    # Split editor pane horizontally - AI on right 30%
-    ai_pane=$(tmux split-window -h -p 30 -t "$editor_pane" -c "$current_dir" -P -F '#{pane_id}')
+    # Split editor pane horizontally - AI on right 40%
+    ai_pane=$(tmux split-window -h -p 40 -t "$editor_pane" -c "$current_dir" -P -F '#{pane_id}')
 
     # If second AI provided, split the AI pane vertically
     if [[ -n $ai2 ]]; then
@@ -187,9 +187,9 @@ function tds() {
 }
 
 # Create multiple tdl windows with one per subdirectory in the current directory
-# Usage: tdlm <c|cx|codex|other_ai> [<second_ai>]
+# Usage: tdlm <oc|cx|codex|other_ai> [<second_ai>]
 function tdlm() {
-    [[ -z $1 ]] && { echo "Usage: tdlm <c|cx|codex|other_ai> [<second_ai>]"; return 1; }
+    [[ -z $1 ]] && { echo "Usage: tdlm <oc|cx|codex|other_ai> [<second_ai>]"; return 1; }
     [[ -z $TMUX ]] && { echo "You must start tmux to use tdlm."; return 1; }
 
     local ai="$1" ai2="$2" base_dir="$PWD" first=true dir pane_id
