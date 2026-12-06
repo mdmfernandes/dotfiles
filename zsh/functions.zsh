@@ -134,9 +134,9 @@ function gwr() {
 
 #### Tmux layouts #############################################################
 # Create a Tmux Dev Layout with editor, ai, and terminal
-# Usage: tdl <c|cx|codex|other_ai> [<second_ai>]
+# Usage: tdl <oc|cx|codex|other_ai> [<second_ai>]
 function tdl() {
-    [[ -z $1 ]] && { echo "Usage: tdl <c|cx|codex|other_ai> [<second_ai>]"; return 1; }
+    [[ -z $1 ]] && { echo "Usage: tdl <oc|cx|codex|other_ai> [<second_ai>]"; return 1; }
     [[ -z $TMUX ]] && { echo "You must start tmux to use tdl."; return 1; }
 
     local current_dir="$PWD" editor_pane="$TMUX_PANE" ai_pane ai2_pane
@@ -187,9 +187,9 @@ function tds() {
 }
 
 # Create multiple tdl windows with one per subdirectory in the current directory
-# Usage: tdlm <c|cx|codex|other_ai> [<second_ai>]
+# Usage: tdlm <oc|cx|codex|other_ai> [<second_ai>]
 function tdlm() {
-    [[ -z $1 ]] && { echo "Usage: tdlm <c|cx|codex|other_ai> [<second_ai>]"; return 1; }
+    [[ -z $1 ]] && { echo "Usage: tdlm <oc|cx|codex|other_ai> [<second_ai>]"; return 1; }
     [[ -z $TMUX ]] && { echo "You must start tmux to use tdlm."; return 1; }
 
     local ai="$1" ai2="$2" base_dir="$PWD" first=true dir pane_id
