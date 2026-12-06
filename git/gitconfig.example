@@ -6,6 +6,11 @@
 # For repos still slow after this, enable fsmonitor in that repo only: `git config core.fsmonitor true`
 # [core]
 # 	untrackedCache = true
+[alias]
+	co = checkout
+	br = branch
+	ci = commit
+	st = status
 [init]
 	defaultBranch = main
 [pull]
