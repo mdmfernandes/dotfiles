@@ -8,8 +8,10 @@ nvim/spell/pt.utf-8.*
 !yazi/.luarc.json
 !hypr/.luarc.json
 
-TODO.md
-
 # Yazi (installed by `ya pkg install`)
 yazi/plugins/
 yazi/flavors/
+
+# Zsh completions
+zsh/completions/
+!zsh/completions/_omarchy

@@ -1,8 +1,10 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
 command_timeout = 200
-format = "$directory$git_branch$git_status$line_break$jobs$status$character"
-right_format = "$cmd_duration$all($username$hostname )${custom.disk}"
+format = "$directory$git_branch$git_status$fill$cmd_duration$all($username$hostname )${custom.disk}$line_break$jobs$status$character"
+
+[fill]
+symbol = ' '
 
 # user@host on the right (shown only over SSH or as root)
 [username]
@@ -46,17 +48,6 @@ up_to_date = "[ ](green)"
 [package]
 format = "[$symbol$version]($style) "
 
-# disk usage of the current directory's filesystem, coloured by how full it is
-# override per machine with STARSHIP_DISK_CMD (prints a percentage, e.g. "42%")
-[custom.disk]
-command = '''
-if [ -n "$STARSHIP_DISK_CMD" ]; then eval "$STARSHIP_DISK_CMD"; else df -P . | awk 'NR==2 {print $5}'; fi |
-  awk '{p = $1 + 0; c = p >= 90 ? 31 : p >= 75 ? 33 : 90; printf "\033[%sm󰋊 %s\033[0m", c, $1}'
-'''
-when = true
-shell = ["sh"]
-format = "$output"
-
 # disable slow modules: battery is never used, pulumi walks parent dirs, JVM ones start a JVM
 [battery]
 disabled = true
@@ -72,3 +63,14 @@ disabled = true
 
 [kotlin]
 disabled = true
+
+# disk usage of the current directory's filesystem, coloured by how full it is
+# override per machine with STARSHIP_DISK_CMD (prints a percentage, e.g. "42%")
+[custom.disk]
+command = '''
+if [ -n "$STARSHIP_DISK_CMD" ]; then eval "$STARSHIP_DISK_CMD"; else df -P . | awk 'NR==2 {print $5}'; fi |
+  awk '{p = $1 + 0; c = p >= 90 ? 31 : p >= 75 ? 33 : 90; printf "\033[%sm󰋊 %s\033[0m", c, $1}'
+'''
+when = true
+shell = ["sh"]
+format = "$output"
