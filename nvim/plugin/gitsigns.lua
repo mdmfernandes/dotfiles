@@ -27,7 +27,17 @@ require("gitsigns").setup({
         buf_map("n", "<Leader>gp", gs.preview_hunk, { desc = "Git preview hunk" })
         buf_map("n", "<Leader>gA", gs.stage_buffer, { desc = "Git stage buffer" })
         buf_map("n", "<Leader>gR", gs.reset_buffer, { desc = "Git reset buffer" })
-        buf_map("n", "<Leader>gd", gs.diffthis, { desc = "Git diff file against index" })
+        buf_map("n", "<Leader>gd", function()
+            -- diffthis opens a gitsigns:// split; close it to toggle off
+            for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+                if vim.api.nvim_buf_get_name(vim.api.nvim_win_get_buf(win)):match("^gitsigns://") then
+                    vim.api.nvim_win_close(win, true)
+                    vim.cmd.diffoff()
+                    return
+                end
+            end
+            gs.diffthis()
+        end, { desc = "Git toggle diff against index" })
         buf_map("n", "<Leader>gb", function()
             gs.blame_line({ full = true })
         end, { desc = "Git blame current line" })
