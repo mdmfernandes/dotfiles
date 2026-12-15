@@ -6,4 +6,10 @@ return {
     on_init = function(client)
         client.server_capabilities.semanticTokensProvider = nil
     end,
+    settings = {
+        ["rust-analyzer"] = {
+            -- Analyze `#[cfg(kani)]` code (Kani proofs). Replacing the list drops the defaults, so keep them.
+            cargo = { cfgs = { "debug_assertions", "miri", "kani" } },
+        },
+    },
 }

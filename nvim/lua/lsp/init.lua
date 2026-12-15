@@ -50,6 +50,7 @@ vim.lsp.enable({
     "gopls",
     "harper_ls",
     "jsonls",
+    "just",
     "lua_ls",
     "pyright",
     "ruff",

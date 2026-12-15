@@ -51,6 +51,7 @@ local parsers = {
     "javascript",
     "jq",
     "json",
+    "just",
     "kconfig",
     "lua",
     "luap",
